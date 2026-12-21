@@ -149,8 +149,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .reco-card{margin-top:12px}
 .input-label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:16px 0 6px}
 .rec-row{display:flex;gap:8px;flex-wrap:wrap}
-.rec-row input{flex:1;min-width:220px;background:var(--panel2);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 15px;color:#fff;font:inherit;font-weight:700;font-size:16px;outline:none}
-.rec-row input:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(229,9,20,.2)}
+.rec-row input,.rec-row textarea{flex:1;min-width:220px;background:var(--panel2);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 15px;color:#fff;font:inherit;font-weight:700;font-size:16px;outline:none}
+.rec-row input:focus,.rec-row textarea:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(229,9,20,.2)}
+.rec-row textarea{display:block;width:100%;flex:1 1 100%;min-height:92px;line-height:1.5;resize:vertical;white-space:pre-wrap;overflow-y:auto;word-break:keep-all;overflow-wrap:anywhere}
 .stamp-preview{margin-top:18px;display:flex;align-items:center;gap:18px;border:2px dashed rgba(255,255,255,.16);border-radius:18px;padding:20px 22px;background:rgba(255,255,255,.02)}
 .stamp-quote{flex:1;font-size:clamp(17px,2.6vw,22px);font-weight:800;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .stamp{position:relative;flex:0 0 104px;width:104px;height:104px;border-radius:50%;border:5px solid var(--red);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--red);font-weight:900;font-size:17px;line-height:1.15;transform:rotate(-12deg);letter-spacing:-.02em;user-select:none}
@@ -185,6 +186,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .fun-emoji{font-size:16px;margin-right:4px}
 .mini-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mini-chip{font-size:12px;font-weight:600;color:#D6D6E0;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:4px 9px;border-radius:999px}
+.mini-chip.drop-extra{display:none}
+.mini-chips.expanded .mini-chip.drop-extra{display:inline-flex;align-items:center}
+button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
+.mini-chip-btn{display:inline-flex;align-items:center;color:#FFD9DB;background:rgba(229,9,20,.16);border-color:rgba(229,9,20,.45);font-weight:700}
+.mini-chip-btn:hover{border-color:var(--red2);background:rgba(229,9,20,.26);color:#fff}
+.mini-chip-btn:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
 .card-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
 .card-tab{flex:1;min-width:190px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:800;font-size:15px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:#D6D6E0;cursor:pointer;transition:.15s}
 .card-tab:hover{border-color:rgba(255,255,255,.3);color:#fff}
@@ -193,6 +200,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .reco-inner{margin-top:14px;padding:18px 18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.02)}
 .reco-inner .input-label{margin-top:14px}
 .story-wrap{margin-top:18px}
+.story-custom{margin-top:22px;padding-top:20px;border-top:1px dashed rgba(255,255,255,.14)}
+.custom-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}
+.custom-head h4{margin:0;font-size:16px;letter-spacing:-.02em}
+.custom-head .muted{font-size:12.5px}
+.title-reroll-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:12px 0 2px}
 @media (max-width:640px){
   .card-tab{min-width:0;font-size:13.5px;padding:11px 8px}
   .fun-card .stat-value{font-size:30px}
@@ -1293,6 +1305,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     p.rec.text = next;
     p.rec.rerolls++;
     var inp = $('#recInput'); if (inp) inp.value = p.rec.text;
+    autoGrowRecInput();
     updateRecoQuoteOnly();
     updateRecMeta();
     scheduleDraw();
@@ -1363,8 +1376,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     return '<div class="card-head" style="margin-bottom:6px"><h3 style="font-size:16.5px">『이건 꼭 보시오』 ' + kindKr + ' 추천 도장</h3><span class="muted small">카드에 실시간 반영</span></div>' +
       '<p class="muted small" style="margin:0">' + kindKr + ' TOP 7 중 하나를 고르면 어울리는 추천평이 붙고, <b>🎲 멘트 다시 뽑기</b>로 계속 바꿀 수 있어요. 직접 써도 바로 반영돼요.</p>' +
       '<div class="chips" id="recChips">' + chips + '</div>' + emptyNote +
-      '<label class="input-label" for="recInput">한 줄 추천평</label>' +
-      '<div class="rec-row"><input id="recInput" type="text" maxlength="64" value="' + esc(rec.text) + '" autocomplete="off" spellcheck="false"><button id="recRerollBtn" type="button" class="btn tiny primary" title="다른 추천 멘트로 바꾸기">🎲 멘트 다시 뽑기</button><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
+      '<label class="input-label" for="recInput">한 줄 추천평 <span class="muted" style="font-weight:600">· 길게 써도 줄바꿈돼요</span></label>' +
+      '<div class="rec-row"><textarea id="recInput" rows="2" autocomplete="off" spellcheck="false" placeholder="카드에 넣을 한 줄 추천평을 써보세요">' + esc(rec.text) + '</textarea><button id="recRerollBtn" type="button" class="btn tiny primary" title="다른 추천 멘트로 바꾸기">🎲 멘트 다시 뽑기</button><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
       '<div class="reroll-meta" id="recRerollMeta" style="margin-top:7px"></div>' +
       '<div class="stamp-preview">' +
         '<div class="stamp-quote">“<span id="stampQuote">' + esc(rec.text) + '</span>”</div>' +
@@ -1441,15 +1454,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     }).join('') : '<li class="muted small">이 해에는 영화 시청 기록이 없어요.</li>';
     var movieSummaryHtml = '<div class="top-summary">🎬 <b>영화 감상 요약</b> · ' + movieRecapLines(a).map(esc).join(' ') + '</div>';
 
-    // 👀 1화 찍먹·하차 시리즈 (이름 칩 최대 8개 + 나머지 개수)
+    // 👀 1화 찍먹·하차 시리즈 (이름 칩 8개까지 + 나머지는 버튼으로 펼치기)
+    var DROP_PREVIEW = 8;
     var dropList = a.dropList || [];
     var dropChips = '';
     if (dropList.length) {
-      var shown = dropList.slice(0, 8);
-      var allNames = dropList.map(function (w) { return w.name; }).join(', ');
-      dropChips = '<div class="mini-chips" title="' + esc(allNames) + '">' +
-        shown.map(function (w) { return '<span class="mini-chip">' + esc(w.name) + '</span>'; }).join('') +
-        (dropList.length > shown.length ? '<span class="mini-chip">+' + (dropList.length - shown.length) + '개 더</span>' : '') +
+      var extraCount = Math.max(0, dropList.length - DROP_PREVIEW);
+      dropChips = '<div class="mini-chips" id="dropChips" data-total="' + dropList.length + '">' +
+        dropList.map(function (w, di) {
+          return '<span class="mini-chip' + (di >= DROP_PREVIEW ? ' drop-extra' : '') + '">' + esc(w.name) + '</span>';
+        }).join('') +
+        (extraCount ? '<button type="button" class="mini-chip mini-chip-btn" id="dropToggleBtn" aria-expanded="false" aria-controls="dropChips" title="1화 찍먹 작품 전체 펼쳐보기">+' + extraCount + '개 더 보기</button>' : '') +
         '</div>';
     } else {
       dropChips = '<div class="stat-sub">1화만 보고 멈춘 시리즈가 없어요. 완주 체질이네요!</div>';
@@ -1486,14 +1501,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       '<div class="eyebrow"><span id="heroEyebrow">' + year + '년, 당신의 ' + kindKr + ' 결산 칭호</span><span class="hero-kind" id="heroKind">' + heroKindLabel(persona.kind) + '</span></div>' +
       '<div class="persona-row">' +
         '<h2 class="persona" id="personaTitle">' + esc(persona.title) + '</h2>' +
-        '<div class="persona-actions">' +
-          '<button id="titleRerollBtn" type="button" class="btn tiny ghost" title="현재 선택한 결산(시리즈/영화)의 다른 칭호로 바꿔요">🎲 다른 칭호 뽑기</button>' +
-          '<span class="reroll-meta" id="titleRerollMeta"></span>' +
-        '</div>' +
       '</div>' +
       '<div class="persona-badges" id="personaBadges">' + persona.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<p class="hero-sub">' + year + '년 한 해 동안 <b>' + a.total + '편</b>을 <b>' + a.days + '일</b>에 걸쳐, <b>' + a.works.length + '개</b> 작품과 함께했어요.</p>' +
-      '<p class="muted small" style="margin:8px 0 0">↓ 아래 <b>스토리 카드</b> 탭에서 📺 시리즈 결산 / 🎬 영화 결산을 오가요.</p>' +
+      '<p class="muted small" style="margin:8px 0 0">↓ 아래 <b>스토리 카드</b>에서 먼저 구경하고, 그 아래 <b>입맛대로 다듬기</b>에서 📺 시리즈 / 🎬 영화 전환·칭호·추천평을 바꿔요.</p>' +
     '</section>' +
 
     '<section class="stat-grid">' +
@@ -1549,20 +1560,27 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
     '<section class="card story-sec" id="cardMaker">' +
       '<div class="card-head"><h3>9:16 인스타 스토리 카드</h3><span class="badge-dim">1080 × 1920 PNG</span></div>' +
-      '<div class="card-tabs" id="cardTabs" role="tablist" aria-label="스토리 카드 종류">' +
-        '<button type="button" class="card-tab' + (persona.kind === 'series' ? ' active' : '') + '" data-tab="series" role="tab" aria-selected="' + (persona.kind === 'series' ? 'true' : 'false') + '" id="tabSeries">📺 시리즈 결산 카드</button>' +
-        '<button type="button" class="card-tab' + (persona.kind === 'movie' ? ' active' : '') + '" data-tab="movie" role="tab" aria-selected="' + (persona.kind === 'movie' ? 'true' : 'false') + '" id="tabMovie">🎬 영화 결산 카드</button>' +
-      '</div>' +
-      '<p class="tab-desc" id="tabDesc"></p>' +
-      '<div class="reco-inner" id="recoInner">' + recoBodyHTML() + '</div>' +
       '<div class="story-wrap">' +
         '<div class="canvas-frame"><canvas id="storyCanvas" width="1080" height="1920"></canvas></div>' +
         '<div class="story-actions">' +
           '<button id="saveCardBtn" type="button" class="btn primary">⬇️ 스토리 이미지 저장하기</button>' +
           '<button id="shareCardBtn" type="button" class="btn outline">📲 공유하기</button>' +
           '<p class="muted small" id="cardNote">저장한 PNG를 인스타 스토리에 그대로 올리면 돼요.</p>' +
-          '<p class="muted small">💡 탭을 바꾸면 칭호·추천평·카드가 통째로 바뀌고, 추천평을 고치면 카드도 실시간으로 다시 그려져요.</p>' +
+          '<p class="muted small">💡 아래 <b>입맛대로 다듬기</b> 옵션을 바꾸면 위 카드가 실시간으로 다시 그려져요.</p>' +
         '</div>' +
+      '</div>' +
+      '<div class="story-custom" id="storyCustom">' +
+        '<div class="custom-head"><h4>✏️ 입맛대로 다듬기</h4><span class="muted">바꾸면 위 카드에 바로 반영돼요</span></div>' +
+        '<div class="card-tabs" id="cardTabs" role="tablist" aria-label="스토리 카드 종류">' +
+          '<button type="button" class="card-tab' + (persona.kind === 'series' ? ' active' : '') + '" data-tab="series" role="tab" aria-selected="' + (persona.kind === 'series' ? 'true' : 'false') + '" id="tabSeries">📺 시리즈 결산 카드</button>' +
+          '<button type="button" class="card-tab' + (persona.kind === 'movie' ? ' active' : '') + '" data-tab="movie" role="tab" aria-selected="' + (persona.kind === 'movie' ? 'true' : 'false') + '" id="tabMovie">🎬 영화 결산 카드</button>' +
+        '</div>' +
+        '<p class="tab-desc" id="tabDesc"></p>' +
+        '<div class="title-reroll-row">' +
+          '<button id="titleRerollBtn" type="button" class="btn tiny ghost" title="현재 선택한 결산(시리즈/영화)의 다른 칭호로 바꿔요">🎲 다른 칭호 뽑기</button>' +
+          '<span class="reroll-meta" id="titleRerollMeta"></span>' +
+        '</div>' +
+        '<div class="reco-inner" id="recoInner">' + recoBodyHTML() + '</div>' +
       '</div>' +
     '</section>' +
 
@@ -1574,11 +1592,22 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     // fill dynamic bits via textContent (safe)
     updateResultLive(false);
     bindResultEvents();
+    autoGrowRecInput();
   }
 
   function updateRecoQuoteOnly() {
     var el = $('#stampQuote');
     if (el) el.textContent = getRec().text;
+  }
+
+  /* 추천평 textarea: 내용에 맞춰 높이 자동 확장 (긴 한국어 문장도 잘리지 않게) */
+  function autoGrowRecInput() {
+    var el = $('#recInput');
+    if (!el) return;
+    if (!el.offsetParent) return;
+    el.style.height = 'auto';
+    var h = Math.max(92, Math.min(el.scrollHeight + 4, 320));
+    el.style.height = h + 'px';
   }
 
   function setCardTab(tab) {
@@ -1587,6 +1616,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     state.cardTab = tab;
     var ri = $('#recoInner');
     if (ri) { ri.innerHTML = recoBodyHTML(); bindRecoEvents(); }
+    autoGrowRecInput();
     updateResultLive(false);
     drawStoryCard();
   }
@@ -1604,6 +1634,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
         p.rec.bag = [];
         p.rec.text = pickRecFor(work, p.rec.text, null);
         var inp = $('#recInput', root); if (inp) inp.value = p.rec.text;
+        autoGrowRecInput();
         Array.prototype.forEach.call(chips, function (b) { b.classList.toggle('active', b === btn); });
         updateRecoQuoteOnly();
         updateRecMeta();
@@ -1614,6 +1645,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     if (inp) inp.addEventListener('input', function () {
       if (!p) return;
       p.rec.text = inp.value;
+      autoGrowRecInput();
       updateRecoQuoteOnly();
       scheduleDraw();
     });
@@ -1625,6 +1657,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       p.rec.text = work ? defaultRecFor(work) : recFallbackText(p.kind);
       p.rec.bag = [];
       if (inp) inp.value = p.rec.text;
+      autoGrowRecInput();
       updateRecoQuoteOnly();
       scheduleDraw();
     });
@@ -1655,6 +1688,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     if (saveBtn) saveBtn.addEventListener('click', saveCardImage);
     var shareBtn = $('#shareCardBtn', root);
     if (shareBtn) shareBtn.addEventListener('click', shareCardImage);
+    var dropToggle = $('#dropToggleBtn', root);
+    if (dropToggle) dropToggle.addEventListener('click', function () {
+      var wrap = $('#dropChips', root);
+      if (!wrap) return;
+      var expanded = wrap.classList.toggle('expanded');
+      dropToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      var hiddenCount = wrap.querySelectorAll('.drop-extra').length;
+      dropToggle.textContent = expanded ? '접기' : '+' + hiddenCount + '개 더 보기';
+    });
     bindRecoEvents();
   }
 
@@ -2019,6 +2061,39 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     ctx.textAlign = 'left';
   }
 
+  function drawDropStrip(ctx, top, a, cw, h) {
+    var M = 72;
+    rr(ctx, M, top, cw, h, 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+
+    var dropList = a.dropList || [];
+    var n = dropList.length;
+    var text;
+    if (n > 0) {
+      var names = dropList.slice(0, 3).map(function (w) { return w.name; }).join(' · ');
+      text = '👀 1화 찍먹 하차 ' + n + '개 · ' + names + (n > 3 ? ' 외 ' + (n - 3) + '개' : '');
+    } else {
+      text = '👀 1화 찍먹 0개 · 잡은 건 끝까지 보는 완주 체질';
+    }
+    var maxW = cw - 52;
+    var size = 26;
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    while (size > 19 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = '800 ' + size + 'px ' + FONT;
+    }
+    var drawText = ellipsize(ctx, text, maxW);
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#EAEAF2';
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    ctx.fillText(drawText, M + 26, top + h / 2 + 1);
+    ctx.restore();
+    return top + h;
+  }
+
   function drawSeriesBody(ctx, a, year, persona, rec) {
     var M = 72, W = CARD_W, cw = W - 2 * M;
     var patEnd = drawPersonaTitle(ctx, a, year, persona, 'series');
@@ -2046,12 +2121,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     ctx.textAlign = 'left';
 
     var rowsTop = headY + 16;
-    // reserve space for: dopamine box (112) + month strip (~104) + reco box (min 178) + gaps
+    // reserve space for: 1화 찍먹 strip (64) + dopamine box (112) + month strip (~106) + reco box (min 178) + gaps
     var bottomLimit = FOOT_Y - 18;
-    var dH = 112, monthBlock = 34 + 48 + 24, gap = 14;
-    var fixedLower = (18 + dH) + (gap + monthBlock) + (gap + 178);
+    var dH = 112, dropH = 64, monthBlock = 34 + 48 + 24, gap = 14;
+    var fixedLower = (gap + dropH) + (gap + dH) + (gap + monthBlock) + (gap + 178);
     var avail = bottomLimit - fixedLower - rowsTop;
-    var rowH = Math.max(58, Math.min(74, Math.floor(avail / 7)));
+    var rowH = Math.max(56, Math.min(74, Math.floor(avail / 7)));
 
     var topMax = list.length ? list[0].count : 1;
     if (!list.length) {
@@ -2084,8 +2159,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     var rowsCount = Math.max(1, list.length);
     var rowsEnd = rowsTop + rowsCount * rowH;
 
+    // ---- 👀 1화 찍먹·하차 (compact single-line box) ----
+    var dropTop = rowsEnd + gap;
+    drawDropStrip(ctx, dropTop, a, cw, dropH);
+    var cursor = dropTop + dropH;
+
     // ---- 도파민 폭발 데이 (compact) ----
-    var dTop = rowsEnd + 18;
+    var dTop = cursor + gap;
     rr(ctx, M, dTop, cw, dH, 24);
     ctx.fillStyle = 'rgba(229,9,20,0.10)'; ctx.fill();
     ctx.strokeStyle = 'rgba(229,9,20,0.45)'; ctx.lineWidth = 2; ctx.stroke();
@@ -2111,7 +2191,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       ctx.fillText('편', W - M - 24, dTop + 76);
       ctx.textAlign = 'left';
     }
-    var cursor = dTop + dH;
+    cursor = dTop + dH;
 
     // ---- 월별 시청 리듬 ----
     var mTop = cursor + gap;
@@ -2122,7 +2202,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     var stampTop = cursor + gap;
     var stampH = bottomLimit - stampTop;
     if (stampH < 150) stampH = 150;
-    state.cardLayout = { kind: 'series', patEnd: patEnd, statsTop: statsTop, statsEnd: statsEnd, perfY: perfY, rowsTop: rowsTop, rowH: rowH, rowsEnd: rowsEnd, stampTop: stampTop, stampH: stampH, bottom: stampTop + stampH, limit: bottomLimit };
+    state.cardLayout = { kind: 'series', patEnd: patEnd, statsTop: statsTop, statsEnd: statsEnd, perfY: perfY, rowsTop: rowsTop, rowH: rowH, rowsEnd: rowsEnd, dropTop: dropTop, dropH: dropH, dTop: dTop, dEnd: dTop + dH, mTop: mTop, mEnd: mTop + monthBlock, stampTop: stampTop, stampH: stampH, bottom: stampTop + stampH, limit: bottomLimit };
     drawRecoBox(ctx, stampTop, stampH, '『이건 꼭 보시오』 시리즈 한 줄 추천평', rec.text);
   }
 
