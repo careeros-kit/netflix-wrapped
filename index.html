@@ -210,6 +210,13 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
 .custom-head h4{margin:0;font-size:16px;letter-spacing:-.02em}
 .custom-head .muted{font-size:12.5px}
 .title-reroll-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:12px 0 2px}
+.title-reroll-row #titleRerollBtn{order:1}
+.title-reroll-row .reroll-meta{order:2}
+.title-reroll-row .current-title-box{order:3;flex:1 1 100%;min-width:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:4px 0 0;padding:12px 14px;border-radius:14px;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.42)}
+.current-title-kicker{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--red2);white-space:nowrap}
+.current-title-sep{font-size:12px;font-weight:800;color:var(--red2)}
+.current-title-name{min-width:0;font-size:clamp(16px,2.5vw,18.5px);font-weight:900;letter-spacing:-.02em;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.current-title-name.pop{animation:personaPop .34s ease}
 @media (max-width:640px){
   .card-tab{min-width:0;font-size:13.5px;padding:11px 8px}
   .fun-card .stat-value{font-size:30px}
@@ -232,6 +239,8 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
   .top-series,.top-movie{padding:18px 16px}
   .card-head h3{font-size:17px}
   .stamp{flex-basis:86px;width:86px;height:86px;font-size:14px}
+  .title-reroll-row .current-title-box{order:2}
+  .title-reroll-row .reroll-meta{order:3}
 }
 </style>
 </head>
@@ -1349,6 +1358,11 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
       badges.innerHTML = p.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
       if (animate) { badges.classList.remove('pop'); void badges.offsetWidth; badges.classList.add('pop'); }
     }
+    var curTitle = $('#currentTitleLive');
+    if (curTitle) {
+      curTitle.textContent = p.title;
+      if (animate) { curTitle.classList.remove('pop'); void curTitle.offsetWidth; curTitle.classList.add('pop'); }
+    }
     var meta = $('#titleRerollMeta');
     if (meta) meta.textContent = '칭호 후보 ' + p.candidates.length + '개' + (p.titleRerolls ? ' · ' + p.titleRerolls + '번 뽑음' : ' · 🎲 눌러서 바꾸기');
     // tab buttons + description
@@ -1593,6 +1607,11 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
         '<p class="tab-desc" id="tabDesc"></p>' +
         '<div class="title-reroll-row">' +
           '<button id="titleRerollBtn" type="button" class="btn tiny ghost" title="현재 선택한 결산(시리즈/영화)의 다른 칭호로 바꿔요">🎲 다른 칭호 뽑기</button>' +
+          '<div class="current-title-box" id="currentTitleBox" role="status" aria-live="polite" aria-atomic="true">' +
+            '<span class="current-title-kicker">현재 칭호</span>' +
+            '<span class="current-title-sep" aria-hidden="true">·</span>' +
+            '<span class="current-title-name" id="currentTitleLive"></span>' +
+          '</div>' +
           '<span class="reroll-meta" id="titleRerollMeta"></span>' +
         '</div>' +
         '<div class="reco-inner" id="recoInner">' + recoBodyHTML() + '</div>' +
