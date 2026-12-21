@@ -78,8 +78,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .sample-badge.real{color:#C8F7D4;background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.4)}
 .hero-result{text-align:center;padding:36px 24px 32px;background:radial-gradient(600px 260px at 50% 0%, rgba(229,9,20,.24), transparent 70%), var(--panel);overflow:hidden}
 .eyebrow{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--red2)}
-.persona{font-size:clamp(28px,5.4vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.18;margin:12px 0 16px}
+.persona{font-size:clamp(26px,5.2vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.18;margin:0}
+.persona-row{display:flex;align-items:center;justify-content:center;gap:12px 16px;flex-wrap:wrap;margin:12px 0 16px}
+.persona-actions{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.persona-actions .btn{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.persona-actions .btn:hover{border-color:var(--red2);background:rgba(229,9,20,.2);transform:translateY(-1px)}
+.reroll-meta{font-size:11.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+.persona.pop{animation:personaPop .34s ease}
+@keyframes personaPop{0%{transform:scale(.94) translateY(4px);opacity:.25}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
 .persona-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.persona-badges.pop span{animation:badgePop .32s ease}
+@keyframes badgePop{0%{transform:translateY(4px) scale(.96);opacity:.3}100%{transform:translateY(0) scale(1);opacity:1}}
 .persona-badges span{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:#E4E4EE}
 .hero-sub{color:var(--muted);font-size:15px;margin:18px 0 0}
 .hero-sub b{color:#fff}
@@ -156,6 +165,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#23232f;border:1px solid rgba(255,255,255,.18);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){
+  .persona-actions{align-items:center}
+  .rec-row .btn{flex:1}
   .canvas-frame{width:min(280px,78vw);margin:0 auto}
   .story-wrap{justify-content:center}
   .stat-value{font-size:32px}
@@ -248,6 +259,32 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
   var DOW_KR = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   var DOW_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* =========================================================
+     Seeded RNG helpers — stable per user data, fresh on reroll
+  ========================================================= */
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    a = a >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffleSeeded(arr, rnd) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
 
   /* =========================================================
      CSV parsing (RFC-4180 style: quotes, escaped quotes, newlines)
@@ -524,6 +561,223 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   }
 
   /* =========================================================
+     Creative title pool (data-driven, 50+ templates, 6 families)
+  ========================================================= */
+  var TITLE_GROUPS = [
+    { cat: 'focus', items: [
+      { w: function (f) { return f.topCount >= 5; }, t: '『{T}』에 영혼을 저당 잡힌 사람' },
+      { w: function (f) { return f.topCount >= 8 && f.topSeries; }, t: '『{T}』 완주하고 현실 복귀 거부 중인 사람' },
+      { w: function (f) { return f.topCount >= 5; }, t: '『{T}』 없인 올해를 설명 못 하는 사람' },
+      { w: function (f) { return f.topCount >= 8 && (f.topSeries || f.seriesPct >= 50); }, t: '『{T}』 정주행하다 밤샌 게 자랑인 사람' },
+      { w: function (f) { return f.topCount >= 4 && !f.topSeries; }, t: '『{T}』 {c}번 본 진성 관객' },
+      { w: function (f) { return f.topCount >= 3 && !f.topSeries; }, t: '『{T}』 볼 때마다 새로워서 또 보는 사람' },
+      { w: function (f) { return f.topCount >= 10; }, t: '『{T}』 {c}편 찍은 진성 팬덤 대장' },
+      { w: function (f) { return f.topCount >= 6; }, t: '『{T}』 모르면 대화 불가인 사람' },
+      { w: function (f) { return f.topCount >= 12 && f.topSeries; }, t: '『{T}』 엔딩 크레딧까지 외우는 사람' },
+      { w: function (f) { return f.topSharePct >= 22 && f.topCount >= 12; }, t: '『{T}』로 시작해 『{T}』로 끝난 한 해' },
+      { w: function (f) { return f.topCount >= 8; }, t: '『{T}』 {c}편의 주인공은 바로 나' },
+      { w: function (f) { return f.topCount >= 6; }, t: '『{T}』 볼 때만 심장이 뛰는 사람' },
+      { w: function (f) { return f.topCount >= 10; }, t: '『{T}』 시청 기록이 곧 인생 연표인 사람' },
+      { w: function (f) { return f.topCount >= 12; }, t: '『{T}』 한 편도 놓치기 싫은 완벽주의 시청자' },
+      { w: function (f) { return f.topCount >= 8; }, t: '올해 최애 『{T}』와 {c}번 데이트한 사람' }
+    ]},
+    { cat: 'burst', items: [
+      { w: function (f) { return f.maxDayCount >= 10; }, t: '하루 {N}편 돌파한 도파민 폭주기관차' },
+      { w: function (f) { return (f.bestMonthSharePct >= 25 && f.bestMonthCount >= 8) || f.bestMonthCount >= 20; }, t: '{M}월 한 달 동안 현생 로그아웃했던 사람' },
+      { w: function (f) { return f.maxDayCount >= 8; }, t: '리모컨 한 번 잡으면 끝장보는 사람' },
+      { w: function (f) { return f.bestMonthCount >= 15; }, t: '{M}월 폭주 {mc}편의 주인공' },
+      { w: function (f) { return f.maxDayCount >= 10; }, t: '하루 {N}편이면 도파민 한도 초과입니다' },
+      { w: function (f) { return f.maxDayCount >= 8; }, t: '{maxDayDow} 하루에 {N}편 몰아본 전설의 시청자' },
+      { w: function (f) { return f.maxDayCount >= 6; }, t: '정주행 스위치 켜지면 못 끄는 사람' },
+      { w: function (f) { return f.bestMonthSharePct >= 22 && f.bestMonthCount >= 8; }, t: '{M}월의 넷플릭스는 내가 접수했다' },
+      { w: function (f) { return f.bestMonthCount >= 20; }, t: '한 달 최고 {mc}편, 폭주 신고 각오한 사람' },
+      { w: function (f) { return f.maxDayCount >= 8; }, t: '하루 최대 {N}편, 도파민 수위 조절 실패한 사람' },
+      { w: function (f) { return f.bestDowCount >= 12; }, t: '{DOW}엔 넷플릭스 정주행 풀가동하는 사람' }
+    ]},
+    { cat: 'explore', items: [
+      { w: function (f) { return f.works >= 12; }, t: '넷플릭스 {W}작품 도장 깨기 장인' },
+      { w: function (f) { return f.works >= 15; }, t: '알고리즘도 혀를 내두른 잡식성 감상가' },
+      { w: function (f) { return f.works >= 18; }, t: '취향 스펙트럼이 우주급인 탐험가' },
+      { w: function (f) { return f.works >= 10; }, t: '{W}개 작품 갈아탈 줄 아는 콘텐츠 유목민' },
+      { w: function (f) { return f.works >= 12; }, t: '취향 부품 다 가진 팔색조 시청자' },
+      { w: function (f) { return f.works >= 15; }, t: '새 작품만 찾아 헤매는 콘텐츠 탐험대장' },
+      { w: function (f) { return f.total >= 80; }, t: '{total}편 시청한 넷플릭스 마라토너' },
+      { w: function (f) { return f.total >= 100; }, t: '한 해에 {total}편, 수집욕 끝판왕' }
+    ]},
+    { cat: 'life', items: [
+      { w: function (f) { return f.bestDowCount >= 10; }, t: '{DOW}마다 넷플릭스랑 동거한 사람' },
+      { w: function (f) { return f.weekdayPct >= 55 && f.seriesPct >= 30; }, t: '평일 퇴근 후 1화가 유일한 낙인 사람' },
+      { w: function (f) { return f.weekendPct >= 30; }, t: '침대 1열 VIP 회원' },
+      { w: function (f) { return f.fridayCount >= 7; }, t: '금요일 밤엔 넷플릭스부터 켜는 사람' },
+      { w: function (f) { return f.weekendPct >= 42; }, t: '주말만 기다리며 일주일 버틴 사람' },
+      { w: function (f) { return f.bestDowCount >= 5; }, t: '{DOW}이 제일 기다려지는 사람' },
+      { w: function (f) { return f.activeMonths >= 10; }, t: '주말엔 넷플릭스, 평일엔 또 넷플릭스' },
+      { w: function (f) { return f.days >= 30; }, t: '365일 중 {days}일 출석한 성실한 시청자' },
+      { w: function (f) { return f.activeMonths >= 10; }, t: '{activeMonths}개월 개근, 사계절을 넷플릭스와 보낸 사람' },
+      { w: function (f) { return f.longestStreak >= 3; }, t: '{streak}일 연속 정주행으로 주말을 삼킨 사람' },
+      { w: function (f) { return f.days >= 10; }, t: '연말까지 달린 {days}일 시청 기록의 주인공' }
+    ]},
+    { cat: 'format', items: [
+      { w: function (f) { return f.seriesPct >= 70; }, t: '시리즈 {sp}% 정주행 체질로 완성된 사람' },
+      { w: function (f) { return f.moviePct >= 40; }, t: '영화 {mp}% 골라 먹는 깐깐한 취향' },
+      { w: function (f) { return f.seriesPct >= 25 && f.moviePct >= 25; }, t: '시리즈 한 편, 영화 한 편 밸런스 장인' },
+      { w: function (f) { return f.seriesPct >= 20 && f.moviePct >= 20; }, t: '영화·시리즈 가리지 않는 올라운더' },
+      { w: function (f) { return f.seriesPct >= 75; }, t: '시리즈 {sp}% 정주행 공장 풀가동한 사람' }
+    ]},
+    { cat: 'generic', items: [
+      { w: function () { return true; }, t: '틈만 나면 넷플릭스 켜는 사람' },
+      { w: function () { return true; }, t: '넷플릭스 앱 삭제 못 한 사람' },
+      { w: function () { return true; }, t: '오늘도 정주행 중인 사람' },
+      { w: function () { return true; }, t: '취향 확고한 넷플릭스 러버' },
+      { w: function () { return true; }, t: '넷플릭스가 {year}년을 기록한 사람' },
+      { w: function (f) { return f.seriesPct >= 10; }, t: '다음 화가 궁금해서 못 자는 사람' },
+      { w: function () { return true; }, t: '취향대로 다 본 사람' }
+    ]}
+  ];
+
+  /* =========================================================
+     Pattern tag pool — real numbers woven into witty badges
+  ========================================================= */
+  var TAG_TEMPLATES = [
+    { w: function (f) { return f.bestMonthSharePct >= 15; }, t: '{M}월 폭주 지분 {bmShare}%' },
+    { w: function (f) { return f.bestDowCount > 0; }, t: '{DOW}에 제일 진심인 편' },
+    { w: function (f) { return f.seriesPct >= 55; }, t: '시리즈 {sp}% 정주행 체질' },
+    { w: function (f) { return f.moviePct >= 50; }, t: '영화 {mp}% 본진' },
+    { w: function (f) { return f.moviePct >= 15 && f.moviePct < 50; }, t: '영화 {mp}% 곁들이기' },
+    { w: function (f) { return f.days > 0; }, t: '{days}일 출석 체크 완료' },
+    { w: function (f) { return f.maxDayCount >= 5; }, t: '하루 최대 {N}편' },
+    { w: function (f) { return f.avgPerDay >= 1.5; }, t: '하루 평균 {avg}편' },
+    { w: function (f) { return f.topSharePct >= 15; }, t: '1위에 {topShare}% 집중' },
+    { w: function (f) { return f.weekendPct >= 30; }, t: '주말에만 {weekendCount}편' },
+    { w: function (f) { return f.weekdayPct >= 40; }, t: '평일에도 {weekdayPct}%' },
+    { w: function (f) { return f.works >= 8; }, t: '{W}작품 도장 깨기' },
+    { w: function (f) { return f.activeMonths >= 8; }, t: '{activeMonths}개월 개근' },
+    { w: function (f) { return f.bestMonthCount >= 10; }, t: '{M}월에만 {mc}편' },
+    { w: function (f) { return f.longestStreak >= 3; }, t: '최장 {streak}일 연속 시청' },
+    { w: function (f) { return f.bingeDays >= 2; }, t: '몰아보기 데이 {binge}일' },
+    { w: function (f) { return f.topCount >= 8; }, t: '최애에만 {topCount}편' },
+    { w: function (f) { return f.works >= 10; }, t: '시리즈 {seriesWorks} · 영화 {movieWorks}' },
+    { w: function (f) { return f.total >= 50; }, t: '{total}편 시청 마라톤' },
+    { w: function (f) { return f.maxDayCount >= 6; }, t: '{maxDayM}월 {N}편 폭발' },
+    { w: function (f) { return f.bestDowCount >= 8; }, t: '{DOW} 최다 {bestDowCount}편' },
+    { w: function (f) { return true; }, t: '{year}년 {total}편 기록' },
+    { w: function (f) { return f.yearPct >= 8; }, t: '1년의 {yearPct}% 함께' },
+    { w: function (f) { return f.works >= 5; }, t: '한 해 {W}작품 탐험' },
+    { w: function (f) { return f.activeMonths >= 3; }, t: '한 달 평균 {monthAvg}편' },
+    { w: function (f) { return f.activeMonths >= 6; }, t: '{activeMonths}개월 · {W}작품' },
+    { w: function (f) { return f.bingeDays >= 1; }, t: '{days}일 중 {binge}일 폭주' }
+  ];
+
+  /* =========================================================
+     『이건 꼭 보시오』 recommendation lines (30 templates)
+     k: 'any' (both), 'series' (episode wording), 'movie' (film wording)
+  ========================================================= */
+  var REC_POOL = [
+    { k: 'any', t: '『{T}』 안 본 뇌 제발 저한테 파세요' },
+    { k: 'any', t: '올해 내 도파민의 8할은 『{T}』였다' },
+    { k: 'any', t: '현생 잠깐 멈추고 『{T}』부터 보세요' },
+    { k: 'any', t: '『{T}』 안 보면 올해 반만 산 겁니다' },
+    { k: 'any', t: '『{T}』 한 번 클릭이면 주말이 사라집니다' },
+    { k: 'any', t: '이번 주말은 『{T}』 보기로 예약 완료' },
+    { k: 'any', t: '『{T}』 엔딩 보고 멍 때리게 되는 작품' },
+    { k: 'any', t: '『{T}』, 구독료 본전 뽑게 해준 일등 공신' },
+    { k: 'any', t: '『{T}』 보고 나면 다른 작품이 안 보입니다' },
+    { k: 'any', t: '『{T}』 안 본 뇌는 반품 사유입니다' },
+    { k: 'any', t: '이거 보려고 넷플릭스 구독료 냈습니다' },
+    { k: 'any', t: '이건 추천이 아니라 거의 의무입니다' },
+    { k: 'any', t: '주말 통째로 날리고 싶은 분께 강추' },
+    { k: 'any', t: '남들 다 볼 때 왜 이제 봤나 후회한 작품' },
+    { k: 'any', t: '엔딩 크레딧 올라갈 때 여운으로 멍때리게 되는 작품' },
+    { k: 'any', t: '이 작품 하나로 올해 넷플릭스 구독료 본전 뽑았습니다' },
+    { k: 'any', t: '보고 나면 주변 10명에게 무조건 추천하게 되는 작품' },
+    { k: 'any', t: '호불호? 그게 뭔지 모르는 올해 최고의 선택' },
+    { k: 'any', t: '취향엔 장르 없음, 일단 틀고 보는 작품' },
+    { k: 'any', t: '밤새고 후회해도 다시 보고 싶은 작품' },
+    { k: 'series', t: '『{T}』 1화 틀면 새벽 4시 확정' },
+    { k: 'series', t: '『{T}』 한 화만 보려다 정주행 완료함' },
+    { k: 'series', t: '1화 보고 3화까지 간 당신, 이미 못 멈춥니다' },
+    { k: 'series', t: '『{T}』 시청 시작하면 알람 소용없습니다' },
+    { k: 'series', t: '『{T}』 다음 화가 궁금해서 오늘 잠 포기 각오하세요' },
+    { k: 'series', t: '『{T}』 정주행용 야식까지 준비하세요' },
+    { k: 'series', t: '『{T}』은 밤에 틀면 위험한 작품' },
+    { k: 'series', t: '『{T}』 한 회차가 1시간 순삭, 늪에 빠집니다' },
+    { k: 'movie', t: '『{T}』 2시간 순삭, 순간 이동한 기분' },
+    { k: 'movie', t: '주말 저녁 『{T}』 한 편이면 피로가 풀립니다' },
+    { k: 'movie', t: '『{T}』 한 편으로 남은 주말이 완성됩니다' },
+    { k: 'movie', t: '『{T}』 보고 나면 당장 주변에 후기 쓰게 되는 영화' },
+    { k: 'movie', t: '생각보다 가볍게 볼 수 없는 『{T}』, 각오하고 트세요' },
+    { k: 'movie', t: '『{T}』 엔딩 크레딧이 오래 남는 올해 최애 영화' }
+  ];
+
+  function fillTpl(tpl, f) {
+    var map = {
+      T: f.topName, c: f.topCount, N: f.maxDayCount, M: f.bestMonth, mc: f.bestMonthCount,
+      DOW: f.bestDowKr, days: f.days, total: f.total, W: f.works,
+      sp: f.seriesPct, mp: f.moviePct, avg: f.avgPerDay.toFixed(1),
+      topShare: f.topSharePct, bmShare: f.bestMonthSharePct,
+      weekendPct: f.weekendPct, weekdayPct: f.weekdayPct, weekendCount: f.weekendCount,
+      activeMonths: f.activeMonths, streak: f.longestStreak, binge: f.bingeDays,
+      seriesWorks: f.seriesWorks, movieWorks: f.movieWorks, bestDowCount: f.bestDowCount,
+      year: f.year, yearPct: f.yearPct, topCount: f.topCount,
+      maxDayM: f.maxDayMonth, monthAvg: f.monthAvg, fridayCount: f.fridayCount
+    };
+    return String(tpl).replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(map, k) ? String(map[k]) : m;
+    });
+  }
+
+  function buildTitleCandidates(f, rnd) {
+    var groups = [], seen = {};
+    for (var g = 0; g < TITLE_GROUPS.length; g++) {
+      var grp = TITLE_GROUPS[g], arr = [];
+      for (var i = 0; i < grp.items.length; i++) {
+        var it = grp.items[i];
+        if (it.w && !it.w(f)) continue;
+        var text = fillTpl(it.t, f);
+        if (!text || seen[text]) continue;
+        seen[text] = true;
+        arr.push(text);
+      }
+      arr = shuffleSeeded(arr, rnd);
+      if (arr.length) groups.push(arr);
+    }
+    groups = shuffleSeeded(groups, rnd);
+    var picked = [], LIMIT = 18, round = 0;
+    while (picked.length < LIMIT) {
+      var added = false;
+      for (var gi = 0; gi < groups.length && picked.length < LIMIT; gi++) {
+        if (round < groups[gi].length) { picked.push(groups[gi][round]); added = true; }
+      }
+      if (!added) break;
+      round++;
+    }
+    return shuffleSeeded(picked, rnd);
+  }
+
+  function buildTagPool(f) {
+    var out = [], seen = {};
+    for (var i = 0; i < TAG_TEMPLATES.length; i++) {
+      var it = TAG_TEMPLATES[i];
+      if (it.w && !it.w(f)) continue;
+      var text = fillTpl(it.t, f);
+      if (!text || seen[text]) continue;
+      seen[text] = true;
+      out.push(text);
+    }
+    return out;
+  }
+
+  function pickTags(pool, count, rnd) {
+    if (!pool || !pool.length) return [];
+    var sh = shuffleSeeded(pool, rnd);
+    return sh.slice(0, Math.min(count, sh.length));
+  }
+
+  function recTemplateText(tpl, work) {
+    return String(tpl).replace(/\{T\}/g, work || '이 작품');
+  }
+
+  /* =========================================================
      Analysis
   ========================================================= */
   function analyze(entries, year) {
@@ -569,20 +823,56 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     for (var i = 1; i < 7; i++) if (dowCounts[i] > dowCounts[bestDow]) bestDow = i;
     var weekendRatio = total ? (dowCounts[0] + dowCounts[6]) / total : 0;
 
-    var patterns = [];
-    if (weekendRatio >= 0.4) patterns.push('주말마다 넷플릭스랑 동거한 사람');
-    if (maxDay && maxDay.count >= 6) patterns.push('한 번 켜면 끝장보는 정주행 머신');
-    if (works.length >= 15) patterns.push('다작 탐색가');
-    if (top && top.count >= 15) patterns.push('정주행의 신');
-    if (seriesShare >= 0.8) patterns.push('시리즈물에 진심인 사람');
-    if (movieShare >= 0.5) patterns.push('영화관 없는 주말엔 넷플릭스');
-    if (activeMonths >= 10) patterns.push('365일 내내 곁에 둔 사람');
-    if (days && total / days >= 2.2) patterns.push('한 번 앉으면 몰아보는 타입');
-    var generic = ['틈날 때마다 넷플릭스 켜는 사람', '취향 확고한 넷플릭스 러버', '오늘도 정주행 중인 사람'];
-    var gi = 0;
-    while (patterns.length < 2 && gi < generic.length) patterns.push(generic[gi++]);
+    var bestMonth = 0;
+    for (var bm = 1; bm < 12; bm++) if (monthCounts[bm] > monthCounts[bestMonth]) bestMonth = bm;
+    var bestMonthCount = monthCounts[bestMonth];
+    var bestDowCount = dowCounts[bestDow];
+    var topShare = total ? (top ? top.count / total : 0) : 0;
+    var bestMonthShare = total ? bestMonthCount / total : 0;
+    var avgPerDay = days ? total / days : 0;
+    var yearPct = Math.min(100, Math.round(days / 365 * 100));
 
-    var headline = top ? '『' + top.name + '』에 미친 사람' : '넷플릭스와 함께한 사람';
+    // longest consecutive-day streak + binge days (>= 5 on one day)
+    var sortedKeys = Array.from(dayMap.keys()).sort();
+    var longestStreak = 0, runStreak = 0, prevTs = null;
+    for (var sk = 0; sk < sortedKeys.length; sk++) {
+      var tsk = dayMap.get(sortedKeys[sk]).ts;
+      if (prevTs !== null && Math.round((tsk - prevTs) / 86400000) === 1) runStreak++;
+      else runStreak = 1;
+      if (runStreak > longestStreak) longestStreak = runStreak;
+      prevTs = tsk;
+    }
+    var bingeDays = 0;
+    dayMap.forEach(function (d) { if (d.count >= 5) bingeDays++; });
+
+    var f = {
+      year: year, total: total, days: days, works: works.length,
+      topName: top ? top.name : '', topCount: top ? top.count : 0, topSeries: top ? !!top.isSeries : false,
+      topSharePct: Math.round(topShare * 100),
+      seriesPct: Math.round(seriesShare * 100), moviePct: Math.round(movieShare * 100),
+      seriesWorks: seriesWorks, movieWorks: movieWorks,
+      maxDayCount: maxDay ? maxDay.count : 0,
+      maxDayMonth: maxDay ? maxDay.month + 1 : 1,
+      maxDayDow: maxDay ? DOW_KR[maxDay.dow] : '',
+      bestMonth: bestMonth + 1, bestMonthCount: bestMonthCount,
+      bestMonthSharePct: Math.round(bestMonthShare * 100),
+      bestDow: bestDow, bestDowKr: DOW_KR[bestDow], bestDowCount: bestDowCount,
+      weekendPct: Math.round(weekendRatio * 100), weekdayPct: 100 - Math.round(weekendRatio * 100),
+      weekendCount: dowCounts[0] + dowCounts[6], fridayCount: dowCounts[5],
+      avgPerDay: avgPerDay, activeMonths: activeMonths, longestStreak: longestStreak,
+      bingeDays: bingeDays, yearPct: yearPct,
+      monthAvg: activeMonths ? (total / activeMonths).toFixed(1) : '0.0'
+    };
+
+    // deterministic seed from this user's data → stable default title/tags,
+    // different people get different titles
+    var seed = hashStr([year, total, days, works.length, f.topName, f.topCount,
+      monthCounts.join(','), dowCounts.join(',')].join('|'));
+    var rnd = mulberry32(seed);
+    var titleCandidates = buildTitleCandidates(f, rnd);
+    var tagPool = buildTagPool(f);
+    var tags = pickTags(tagPool, 4, rnd);
+    var headline = titleCandidates[0] || (top ? '『' + top.name + '』에 미친 사람' : '넷플릭스와 함께한 사람');
 
     return {
       year: year, list: list, total: total, days: days, works: works, top: top,
@@ -591,7 +881,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       seriesWorks: seriesWorks, movieWorks: movieWorks,
       seriesShare: seriesShare, movieShare: movieShare,
       activeMonths: activeMonths, weekendRatio: weekendRatio,
-      patterns: patterns.slice(0, 3), allPatterns: patterns, headline: headline
+      topShare: topShare, bestMonth: bestMonth + 1, bestMonthCount: bestMonthCount,
+      bestDowCount: bestDowCount, avgPerDay: avgPerDay, yearPct: yearPct,
+      longestStreak: longestStreak, bingeDays: bingeDays,
+      seed: seed, features: f, titleCandidates: titleCandidates,
+      tags: tags, tagPool: tagPool, patterns: tags, allPatterns: tagPool,
+      headline: headline
     };
   }
 
@@ -616,7 +911,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   ========================================================= */
   var state = {
     allEntries: [], years: [], year: null, analysis: null,
-    recommend: { work: '', text: '' }, isSample: false, elapsed: 0
+    recommend: { work: '', text: '' }, isSample: false, elapsed: 0,
+    title: '', titleIndex: 0, titleBag: [], titleRerolls: 0, recRerolls: 0, recBag: []
   };
 
   function showView(name) {
@@ -645,21 +941,172 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
   function analyzeCurrent() {
     state.analysis = analyze(state.allEntries, state.year);
-    var top = state.analysis.top;
-    state.recommend = {
-      work: top ? top.name : '',
-      text: top ? top.name + ' 안 본 뇌 삽니다' : ''
-    };
+    var a = state.analysis, top = a.top;
+    state.titleIndex = 0;
+    state.title = a.headline;
+    state.titleBag = [];
+    state.titleRerolls = 0;
+    state.recRerolls = 0;
+    state.recBag = [];
+    state.recommend = { work: top ? top.name : '', text: '' };
+    if (top) {
+      var initRnd = mulberry32((a.seed ^ 0x9E3779B9) >>> 0);
+      state.recommend.text = pickRecFor(top.name, '', initRnd);
+    }
     renderResults();
     drawStoryCard();
+  }
+
+  function recKindFor(work) {
+    var a = state.analysis;
+    if (!a || !a.works) return 'any';
+    for (var i = 0; i < a.works.length; i++) {
+      if (a.works[i].name === work) return a.works[i].isSeries ? 'series' : 'movie';
+    }
+    return 'any';
+  }
+
+  function recEligible(work) {
+    var kind = recKindFor(work);
+    var out = [];
+    for (var i = 0; i < REC_POOL.length; i++) {
+      var r = REC_POOL[i];
+      if (r.k === 'any' || r.k === kind) out.push(r);
+    }
+    return out;
+  }
+
+  function defaultRecFor(work) {
+    var list = recEligible(work);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].t.indexOf('{T}') >= 0) return recTemplateText(list[i].t, work);
+    }
+    return list.length ? recTemplateText(list[0].t, work) : (work ? work + ' 안 본 뇌 삽니다' : '인생 작품 강력 추천!');
+  }
+
+  function eligRecTexts(work) {
+    var list = recEligible(work), out = [];
+    for (var i = 0; i < list.length; i++) {
+      var txt = recTemplateText(list[i].t, work);
+      if (out.indexOf(txt) < 0) out.push(txt);
+    }
+    return out;
+  }
+
+  function pickRecFor(work, avoidText, rnd) {
+    var list = recEligible(work), opts = [];
+    for (var i = 0; i < list.length; i++) {
+      var txt = recTemplateText(list[i].t, work);
+      if (avoidText && txt === avoidText) continue;
+      if (opts.indexOf(txt) < 0) opts.push(txt);
+    }
+    if (!opts.length) return defaultRecFor(work);
+    var r = rnd ? rnd() : Math.random();
+    return opts[Math.min(opts.length - 1, Math.floor(r * opts.length))];
   }
 
   function getRec() {
     var a = state.analysis;
     var work = state.recommend.work || (a && a.top ? a.top.name : '');
     var text = (state.recommend.text || '').trim();
-    if (!text) text = work ? work + ' 안 본 뇌 삽니다' : '인생 작품 강력 추천!';
+    if (!text) text = work ? defaultRecFor(work) : '인생 작품 강력 추천!';
     return { work: work, text: text };
+  }
+
+  function sameTagSet(x, y) {
+    if (!x || !y || x.length !== y.length) return false;
+    var a = x.slice().sort(), b = y.slice().sort();
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  /* 🎲 다른 칭호 뽑기: data-fitting candidates, random without repeat until the bag refills */
+  function rollNextTitle() {
+    var a = state.analysis;
+    if (!a || !a.titleCandidates || !a.titleCandidates.length) return false;
+    var list = a.titleCandidates, n = list.length, cur = state.titleIndex;
+    if (n < 2) { toast('이 데이터에는 칭호 후보가 하나뿐이에요.'); return false; }
+    if (!state.titleBag.length) {
+      var inds = [];
+      for (var i = 0; i < n; i++) if (i !== cur) inds.push(i);
+      state.titleBag = shuffleSeeded(inds, Math.random);
+    }
+    var next = state.titleBag.pop();
+    if (next === cur && state.titleBag.length) {
+      var alt = state.titleBag.pop();
+      state.titleBag.push(next);
+      next = alt;
+    }
+    if (next === cur || next == null) return false;
+    state.titleIndex = next;
+    state.title = list[next];
+    a.headline = state.title;
+    state.titleRerolls++;
+    // 태그 세트도 데이터에서 다시 뽑아 새 조합으로
+    var tr = mulberry32(((a.seed ^ 0x85EBCA6B) + state.titleRerolls * 977) >>> 0);
+    var newTags = pickTags(a.tagPool, 4, tr);
+    if (sameTagSet(newTags, a.tags)) newTags = pickTags(a.tagPool, 4, tr);
+    if (newTags.length) { a.tags = newTags; a.patterns = newTags; }
+    updateResultLive(true);
+    scheduleDraw();
+    return true;
+  }
+
+  /* 🎲 멘트 다시 뽑기: 34-template pool, filtered by series/movie wording,
+     bag-shuffled so every line in the pool gets its turn before repeats */
+  function rerollRec() {
+    var a = state.analysis;
+    if (!a) return false;
+    if (!state.recommend.work && a.top) state.recommend.work = a.top.name;
+    var work = state.recommend.work || (a.top ? a.top.name : '');
+    var opts = eligRecTexts(work);
+    if (opts.length < 2) return false;
+    var cur = (state.recommend.text || '').trim();
+    if (!state.recBag || !state.recBag.length) {
+      var rest = opts.filter(function (t) { return t !== cur; });
+      state.recBag = shuffleSeeded(rest, Math.random);
+    }
+    var next = state.recBag.pop();
+    if (next === cur && state.recBag.length) {
+      var alt = state.recBag.pop();
+      state.recBag.push(next);
+      next = alt;
+    }
+    if (next == null || next === cur) return false;
+    state.recommend.text = next;
+    state.recRerolls++;
+    var inp = $('#recInput'); if (inp) inp.value = state.recommend.text;
+    updateRecoQuoteOnly();
+    updateRecMeta();
+    scheduleDraw();
+    return true;
+  }
+
+  function updateRecMeta() {
+    var el = $('#recRerollMeta'); if (!el) return;
+    var a = state.analysis; if (!a) return;
+    var work = state.recommend.work || (a.top ? a.top.name : '');
+    var n = recEligible(work).length;
+    el.textContent = '추천 멘트 풀 ' + n + '종' + (state.recRerolls ? ' · ' + state.recRerolls + '번 뽑음' : ' · 🎲 누르면 새 멘트');
+  }
+
+  function updateResultLive(animate) {
+    var a = state.analysis; if (!a) return;
+    var titleEl = $('#personaTitle');
+    if (titleEl) {
+      titleEl.textContent = state.title;
+      if (animate) { titleEl.classList.remove('pop'); void titleEl.offsetWidth; titleEl.classList.add('pop'); }
+    }
+    var badges = $('#personaBadges');
+    if (badges) {
+      badges.innerHTML = a.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+      if (animate) { badges.classList.remove('pop'); void badges.offsetWidth; badges.classList.add('pop'); }
+    }
+    var meta = $('#titleRerollMeta');
+    if (meta) meta.textContent = '칭호 후보 ' + a.titleCandidates.length + '개' + (state.titleRerolls ? ' · ' + state.titleRerolls + '번 뽑음' : ' · 🎲 눌러서 바꾸기');
+    var q = $('#stampQuote');
+    if (q) q.textContent = getRec().text;
+    updateRecMeta();
   }
 
   /* =========================================================
@@ -745,8 +1192,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
     '<section class="card hero-result">' +
       '<div class="eyebrow">' + year + '년, 당신의 넷플릭스 칭호</div>' +
-      '<h2 class="persona">' + esc(a.headline) + '</h2>' +
-      '<div class="persona-badges">' + a.patterns.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' +
+      '<div class="persona-row">' +
+        '<h2 class="persona" id="personaTitle">' + esc(state.title) + '</h2>' +
+        '<div class="persona-actions">' +
+          '<button id="titleRerollBtn" type="button" class="btn tiny ghost" title="이 데이터에 어울리는 다른 칭호로 바꿔요">🎲 다른 칭호 뽑기</button>' +
+          '<span class="reroll-meta" id="titleRerollMeta"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="persona-badges" id="personaBadges">' + a.tags.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' +
       '<p class="hero-sub">' + year + '년 한 해 동안 <b>' + a.total + '편</b>을 <b>' + a.days + '일</b>에 걸쳐, <b>' + a.works.length + '개</b> 작품과 함께했어요.</p>' +
     '</section>' +
 
@@ -782,10 +1235,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
     '<section class="card reco-card">' +
       '<div class="card-head"><h3>『이건 꼭 보시오』 나만의 추천 도장</h3><span class="muted small">실시간 반영</span></div>' +
-      '<p class="muted small" style="margin:0">TOP 5 중 하나를 고르거나, 한 줄 추천평을 직접 써 보세요. 아래 도장과 스토리 카드에 바로 반영돼요.</p>' +
+      '<p class="muted small" style="margin:0">TOP 5 중 하나를 고르면 그 작품에 어울리는 추천평이 붙고, <b>🎲 멘트 다시 뽑기</b>로 30종이 넘는 멘트 풀에서 계속 바꿀 수 있어요. 직접 써도 바로 반영됩니다.</p>' +
       '<div class="chips" id="recChips">' + chips + '</div>' +
       '<label class="input-label" for="recInput">한 줄 추천평</label>' +
-      '<div class="rec-row"><input id="recInput" type="text" maxlength="42" value="' + esc(state.recommend.text) + '" autocomplete="off" spellcheck="false"><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
+      '<div class="rec-row"><input id="recInput" type="text" maxlength="64" value="' + esc(state.recommend.text) + '" autocomplete="off" spellcheck="false"><button id="recRerollBtn" type="button" class="btn tiny primary" title="다른 추천 멘트로 바꾸기">🎲 멘트 다시 뽑기</button><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
+      '<div class="reroll-meta" id="recRerollMeta" style="margin-top:7px"></div>' +
       '<div class="stamp-preview">' +
         '<div class="stamp-quote">“<span id="stampQuote"></span>”</div>' +
         '<div class="stamp" aria-label="이건 꼭 보시오"><span>이건<br>꼭 보시오</span></div>' +
@@ -812,6 +1266,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
     // set live quote text via textContent (safe)
     updateRecoQuoteOnly();
+    updateResultLive(false);
     bindResultEvents();
   }
 
@@ -839,10 +1294,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       btn.addEventListener('click', function () {
         var work = btn.getAttribute('data-work');
         state.recommend.work = work;
-        state.recommend.text = work + ' 안 본 뇌 삽니다';
+        state.recBag = [];
+        state.recommend.text = pickRecFor(work, state.recommend.text, null);
         var inp = $('#recInput', root); if (inp) inp.value = state.recommend.text;
         Array.prototype.forEach.call(chips, function (b) { b.classList.toggle('active', b === btn); });
         updateRecoQuoteOnly();
+        updateRecMeta();
         scheduleDraw();
       });
     });
@@ -854,11 +1311,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     });
     var rb = $('#recResetBtn', root);
     if (rb) rb.addEventListener('click', function () {
-      state.recommend.text = state.recommend.work + ' 안 본 뇌 삽니다';
+      state.recommend.text = defaultRecFor(state.recommend.work);
+      state.recBag = [];
       if (inp) inp.value = state.recommend.text;
       updateRecoQuoteOnly();
       scheduleDraw();
     });
+    var recReroll = $('#recRerollBtn', root);
+    if (recReroll) recReroll.addEventListener('click', function () { rerollRec(); });
+    var titleReroll = $('#titleRerollBtn', root);
+    if (titleReroll) titleReroll.addEventListener('click', function () { rollNextTitle(); });
     var saveBtn = $('#saveCardBtn', root);
     if (saveBtn) saveBtn.addEventListener('click', saveCardImage);
     var shareBtn = $('#shareCardBtn', root);
@@ -903,16 +1365,31 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   }
 
   function wrapText(ctx, text, maxWidth) {
-    var lines = [], line = '';
-    var chars = Array.from(String(text));
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i];
-      if (ch === '\n') { lines.push(line); line = ''; continue; }
-      var test = line + ch;
-      if (line && ctx.measureText(test).width > maxWidth) { lines.push(line); line = (ch === ' ') ? '' : ch; }
-      else line = test;
+    text = String(text == null ? '' : text);
+    var lines = [], paras = text.split('\n');
+    for (var pi = 0; pi < paras.length; pi++) {
+      var p = paras[pi];
+      if (!p) { lines.push(''); continue; }
+      var line = '';
+      var tokens = p.match(/\S+\s*/g) || [p];
+      for (var ti = 0; ti < tokens.length; ti++) {
+        var tok = tokens[ti];
+        if (line && ctx.measureText((line + tok).replace(/\s+$/, '')).width > maxWidth) {
+          lines.push(line.replace(/\s+$/, ''));
+          line = tok.replace(/^\s+/, '');
+          // a single word longer than the line → hard break by character
+          while (ctx.measureText(line.replace(/\s+$/, '')).width > maxWidth && Array.from(line).length > 1) {
+            var chars = Array.from(line), cut = chars.length - 1;
+            while (cut > 1 && ctx.measureText(chars.slice(0, cut).join('')).width > maxWidth) cut--;
+            lines.push(chars.slice(0, cut).join('').replace(/\s+$/, ''));
+            line = chars.slice(cut).join('').replace(/^\s+/, '');
+          }
+        } else {
+          line += tok;
+        }
+      }
+      if (line) lines.push(line.replace(/\s+$/, ''));
     }
-    if (line) lines.push(line);
     return lines;
   }
 
@@ -931,6 +1408,21 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
     }
     return { size: minSize, lines: lines };
+  }
+
+  function fitHeadline(ctx, text, maxWidth, startSize, softMin, hardMin) {
+    var size, lines;
+    for (size = startSize; size >= softMin; size -= 2) {
+      ctx.font = '900 ' + size + 'px ' + FONT;
+      lines = wrapText(ctx, text, maxWidth);
+      if (lines.length <= 2) return { size: size, lines: lines };
+    }
+    for (size = softMin; size >= hardMin; size -= 2) {
+      ctx.font = '900 ' + size + 'px ' + FONT;
+      lines = wrapText(ctx, text, maxWidth);
+      if (lines.length <= 3) return { size: size, lines: lines };
+    }
+    return fitLines(ctx, text, maxWidth, 3, hardMin, hardMin, 900);
   }
 
   function ellipsize(ctx, text, maxWidth) {
@@ -1065,7 +1557,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     ctx.font = '800 30px ' + FONT;
     ctx.fillText(year + '년, 당신의 넷플릭스 칭호', M, 266);
 
-    var titleFit = fitLines(ctx, a.headline, W - 2 * M, 2, 84, 52, 900);
+    var titleFit = fitHeadline(ctx, state.title, W - 2 * M, 84, 54, 42);
     var tSize = titleFit.size, tLH = Math.round(tSize * 1.14);
     var y = 266 + 34 + tSize;
     ctx.fillStyle = '#FFFFFF';
@@ -1077,7 +1569,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     var titleEndY = y;
 
     // ---- pattern titles ----
-    var patText = a.patterns.join('  ·  ');
+    var patText = a.tags.join('  ·  ');
     var patFit = fitLines(ctx, patText, W - 2 * M, 2, 34, 24, 700);
     var pSize = patFit.size, pLH = Math.round(pSize * 1.28);
     var py = titleEndY + 38 + pSize;
@@ -1243,7 +1735,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
     // ---- footer ----
     perforation(ctx, FOOT_Y);
-    drawBarcode(ctx, (W - 300) / 2, FOOT_Y + 24, 300, 44, year + '-' + a.total + '-' + a.headline);
+    drawBarcode(ctx, (W - 300) / 2, FOOT_Y + 24, 300, 44, year + '-' + a.total + '-' + state.title);
     var now = new Date();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#8A8A9A';
@@ -1297,7 +1789,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
           toast('이 브라우저에선 파일 공유가 안 돼요. 이미지를 저장해 스토리에 올려보세요.');
           return;
         }
-        navigator.share({ files: [file], title: state.year + ' 내 넷플릭스 연말결산', text: state.analysis.headline + ' — 내 넷플릭스 연말결산 보기' })
+        navigator.share({ files: [file], title: state.year + ' 내 넷플릭스 연말결산', text: state.title + ' — 내 넷플릭스 연말결산 보기' })
           .then(function () { toast('공유 창을 열었어요!'); })
           .catch(function (err) {
             if (err && err.name === 'AbortError') return;
@@ -1399,7 +1891,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     parseCSV: parseCSV, parseDate: parseDate, parseViewingCSV: parseViewingCSV,
     classifyTitle: classifyTitle, analyze: analyze, buildSampleCSV: buildSampleCSV,
     drawStoryCard: drawStoryCard, state: state,
-    getRec: getRec
+    getRec: getRec, rollNextTitle: rollNextTitle, rerollRec: rerollRec,
+    REC_POOL: REC_POOL, TITLE_GROUPS: TITLE_GROUPS, TAG_TEMPLATES: TAG_TEMPLATES,
+    recEligible: recEligible
   };
 })();
 </script>
