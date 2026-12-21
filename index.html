@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 내 넷플릭스 연말결산 · Netflix Wrapped KR</title>
+<meta name="description" content="내 넷플릭스 시청 기록 CSV로 만드는 2026 연말결산. 서버 전송 0%, 브라우저에서만 분석하고 9:16 인스타 스토리 카드로 저장하세요.">
+<meta property="og:title" content="2026 내 넷플릭스 연말결산">
+<meta property="og:description" content="시청 기록 CSV 한 장으로 나의 2026 넷플릭스 칭호·TOP 5·도파민 폭발 데이를 뽑아보세요. 🔒 서버 전송 0%">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E50914'/%3E%3Ctext x='32' y='46' font-size='42' font-weight='900' font-family='Arial' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#0B0B0F; --panel:#14141B; --panel2:#1C1C27; --line:rgba(255,255,255,.09);
+  --red:#E50914; --red2:#FF4B54; --text:#F5F5F7; --muted:#9A9AA8; --dim:#6E6E80; --radius:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5;
+  font-family:'Pretendard Variable',Pretendard,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  -webkit-font-smoothing:antialiased; word-break:keep-all;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 520px at 50% -8%, rgba(229,9,20,.30), transparent 70%);}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,11,15,.84);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:920px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:15px}
+.nlogo{display:inline-flex;width:30px;height:30px;border-radius:8px;background:var(--red);align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 0 20px rgba(229,9,20,.5)}
+.privacy-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#FFD9DB;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.42);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 20px 80px}
+.view{display:none}
+.view.active{display:block}
+
+/* ---------- landing ---------- */
+.hero{padding:54px 0 6px;text-align:center}
+.kicker{font-size:13px;font-weight:800;color:var(--red2);letter-spacing:.12em;text-transform:uppercase}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.14;letter-spacing:-.03em;margin:14px 0 18px;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--red2)}
+.lead{color:var(--muted);font-size:clamp(15px,2vw,18px);max-width:640px;margin:0 auto}
+.dropzone{position:relative;margin:32px auto 0;max-width:680px;border:2px dashed rgba(229,9,20,.55);border-radius:24px;padding:40px 24px;background:linear-gradient(180deg,rgba(229,9,20,.09),rgba(229,9,20,.02));transition:.18s;overflow:hidden}
+.dropzone:hover,.dropzone.drag{background:linear-gradient(180deg,rgba(229,9,20,.22),rgba(229,9,20,.06));border-color:var(--red2);transform:translateY(-2px)}
+.dropzone.err{border-color:#f5b800}
+.dropzone .file-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.dz-icon{font-size:40px;pointer-events:none}
+.dz-title{font-size:clamp(17px,2.4vw,21px);font-weight:800;margin-top:10px;pointer-events:none}
+.dz-sub{font-size:13px;color:var(--muted);margin-top:8px;pointer-events:none}
+.dz-cta{margin-top:16px;pointer-events:none;display:inline-flex}
+.dz-msg{font-size:13.5px;color:#ffd166;margin-top:12px;min-height:20px;font-weight:600;pointer-events:none}
+.cta-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid transparent;font:inherit;font-weight:800;font-size:15px;padding:13px 22px;cursor:pointer;transition:.15s;text-decoration:none;white-space:nowrap;line-height:1.25}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 8px 30px rgba(229,9,20,.35)}
+.btn.primary:hover{background:#f6121d;transform:translateY(-1px)}
+.btn.ghost{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.24);background:#252533}
+.btn.outline{background:transparent;color:var(--text);border-color:rgba(255,255,255,.24)}
+.btn.outline:hover{border-color:#fff}
+.btn.tiny{padding:9px 14px;font-size:13px;border-radius:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.guide{margin-top:34px}
+.guide h2{margin:0 0 14px;font-size:20px;letter-spacing:-.02em}
+.steps{margin:0 0 18px;padding-left:22px;display:grid;gap:10px;color:#D6D6E0;font-size:15px}
+.steps b{color:#fff}
+.steps code{background:var(--panel2);padding:2px 7px;border-radius:6px;font-size:13px;color:#FFC7CA}
+.notice{background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.32);color:#FFE3A3;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.feat b{display:block;font-size:15px;margin-bottom:4px}
+.feat span{font-size:13px;color:var(--muted)}
+
+/* ---------- results ---------- */
+#results{padding-top:28px}
+.result-toolbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.result-toolbar .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.sample-badge{font-size:12px;font-weight:800;color:#FFD9DB;background:rgba(229,9,20,.16);border:1px solid rgba(229,9,20,.4);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.sample-badge.real{color:#C8F7D4;background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.4)}
+.hero-result{text-align:center;padding:36px 24px 32px;background:radial-gradient(600px 260px at 50% 0%, rgba(229,9,20,.24), transparent 70%), var(--panel);overflow:hidden}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--red2)}
+.persona{font-size:clamp(28px,5.4vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.18;margin:12px 0 16px}
+.persona-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.persona-badges span{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:#E4E4EE}
+.hero-sub{color:var(--muted);font-size:15px;margin:18px 0 0}
+.hero-sub b{color:#fff}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.stat{padding:20px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:600}
+.stat-value{font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+.stat-value small{font-size:16px;font-weight:700;color:var(--muted);margin-left:3px}
+.stat-sub{font-size:12.5px;color:var(--dim);margin-top:4px}
+.split-card{margin-top:12px}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-head h3{margin:0;font-size:18px;letter-spacing:-.02em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.split-bar{height:16px;border-radius:999px;background:var(--panel2);overflow:hidden;display:flex}
+.split-series{background:linear-gradient(90deg,#E50914,#FF4B54);height:100%}
+.split-movie{background:#5B5B70;height:100%}
+.split-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:#D6D6E0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.series{background:var(--red)}
+.dot.movie{background:#5B5B70}
+.dopamine{margin-top:12px;background:radial-gradient(400px 200px at 100% 0%, rgba(229,9,20,.22), transparent 70%), var(--panel);border-color:rgba(229,9,20,.35)}
+.dop-head{display:flex;align-items:center;gap:14px}
+.flame{font-size:34px;line-height:1}
+.dop-head h3{margin:2px 0 0;font-size:clamp(20px,3.4vw,26px);letter-spacing:-.02em}
+.dop-count{margin-left:auto;font-size:14px;color:var(--muted);font-weight:700;white-space:nowrap}
+.dop-count b{font-size:44px;font-weight:900;color:#fff;margin-right:2px;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips .tag{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#EDEDF5}
+.chip-btn{font-family:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#EDEDF5;cursor:pointer;transition:.15s}
+.chip-btn:hover{border-color:rgba(255,255,255,.38)}
+.chip-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.dop-comment{margin:14px 0 0;font-size:14.5px;color:#FFD9DB}
+.top5{margin-top:12px}
+.top-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.top-list li{display:flex;align-items:center;gap:14px}
+.rank{width:34px;height:34px;flex:0 0 34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:900;font-size:16px;color:var(--muted)}
+.top-list li:first-child .rank{background:var(--red);border-color:var(--red);color:#fff}
+.top-main{flex:1;min-width:0}
+.top-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.top-name{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-meta{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.bar{height:9px;border-radius:999px;background:var(--panel2);margin-top:8px;overflow:hidden}
+.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#E50914,#FF5A63)}
+.top-count{width:56px;text-align:right;font-weight:900;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.top-count small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.charts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.month-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:190px}
+.bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar-val{font-size:11.5px;color:var(--muted);font-weight:700;min-height:16px}
+.bar-track{width:100%;max-width:34px;flex:1;display:flex;align-items:flex-end;background:rgba(255,255,255,.04);border-radius:8px}
+.bar-fill{width:100%;border-radius:8px;background:linear-gradient(180deg,#A0121A,#6B0A10)}
+.bar-col.max .bar-fill{background:linear-gradient(180deg,#FF5A63,#E50914);box-shadow:0 0 18px rgba(229,9,20,.55)}
+.bar-label{font-size:12px;color:var(--dim);font-weight:600}
+.dow-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px}
+.reco-card{margin-top:12px}
+.input-label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:16px 0 6px}
+.rec-row{display:flex;gap:8px;flex-wrap:wrap}
+.rec-row input{flex:1;min-width:220px;background:var(--panel2);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 15px;color:#fff;font:inherit;font-weight:700;font-size:16px;outline:none}
+.rec-row input:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(229,9,20,.2)}
+.stamp-preview{margin-top:18px;display:flex;align-items:center;gap:18px;border:2px dashed rgba(255,255,255,.16);border-radius:18px;padding:20px 22px;background:rgba(255,255,255,.02)}
+.stamp-quote{flex:1;font-size:clamp(17px,2.6vw,22px);font-weight:800;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.stamp{position:relative;flex:0 0 104px;width:104px;height:104px;border-radius:50%;border:5px solid var(--red);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--red);font-weight:900;font-size:17px;line-height:1.15;transform:rotate(-12deg);letter-spacing:-.02em;user-select:none}
+.stamp::after{content:'';position:absolute;inset:3px;border:2px solid var(--red);border-radius:50%}
+.story-sec{margin-top:12px}
+.badge-dim{font-size:12px;font-weight:800;color:#D6D6E0;background:var(--panel2);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.story-wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.canvas-frame{width:280px;max-width:100%;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);background:#000;flex:0 0 auto}
+.canvas-frame canvas{display:block;width:100%;height:auto}
+.story-actions{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.story-actions p{margin:4px 0 0}
+.result-foot{margin-top:26px;text-align:center;color:var(--muted);font-size:14px}
+.result-foot p{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#23232f;border:1px solid rgba(255,255,255,.18);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){
+  .canvas-frame{width:min(280px,78vw);margin:0 auto}
+  .story-wrap{justify-content:center}
+  .stat-value{font-size:32px}
+  .top-meta{display:none}
+  .stamp{flex-basis:86px;width:86px;height:86px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="nlogo">N</span><span>NETFLIX WRAPPED</span></div>
+    <div class="privacy-pill">🔒 서버 전송 0% · 내 기기에서만 분석됩니다</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= LANDING ================= -->
+  <section id="landing" class="view active">
+    <div class="hero">
+      <div class="kicker">2026 NETFLIX WRAPPED · 한국어 전용</div>
+      <h1>2026, 넷플릭스가 기록한<br><em>나의 한 해</em></h1>
+      <p class="lead">내 넷플릭스 시청 기록 CSV를 올리면 순식간에 칭호·TOP 5·도파민 폭발 데이를 뽑아드려요. 파일은 어디에도 전송되지 않고 이 브라우저 안에서만 분석됩니다.</p>
+    </div>
+
+    <div id="dropzone" class="dropzone" aria-label="NetflixViewingHistory.csv 파일 올리기">
+      <input type="file" id="fileInput" class="file-overlay" accept=".csv,text/csv" aria-label="CSV 파일 선택">
+      <div class="dz-icon">📁</div>
+      <div class="dz-title">NetflixViewingHistory.csv를 여기로 드래그&amp;드롭</div>
+      <div class="dz-sub">또는 클릭해서 파일 선택 · UTF-8 / BOM / 따옴표·줄바꿈 포함 CSV 지원</div>
+      <div class="dz-cta"><span class="btn primary">CSV 파일 선택하기</span></div>
+      <div id="dzMsg" class="dz-msg" role="status"></div>
+    </div>
+
+    <div class="cta-row">
+      <button id="sampleBtn" type="button" class="btn ghost">🎬 샘플 데이터로 먼저 구경하기</button>
+      <a class="btn outline" href="https://www.netflix.com/settings/viewing-history" target="_blank" rel="noopener noreferrer">넷플릭스 시청 기록 페이지 열기 ↗</a>
+    </div>
+
+    <section class="card guide">
+      <h2>내 시청 기록 CSV, 30초면 받아요</h2>
+      <ol class="steps">
+        <li><b>시청 기록 페이지 열기</b> — 넷플릭스 계정 → 프로필 → <b>시청 활동</b> → 맨 아래 <b>[전체 다운로드]</b></li>
+        <li><b>메일로 온 CSV 받기</b> — 넷플릭스 계정 이메일로 오는 <code>NetflixViewingHistory.csv</code></li>
+        <li><b>이 페이지에 올리기</b> — 드래그&amp;드롭하면 끝! 파일은 브라우저 밖으로 나가지 않아요.</li>
+      </ol>
+      <div class="notice">📱 <b>모바일 주의:</b> 넷플릭스 앱이 아닌 <b>사파리/크롬 브라우저</b>로 열어야 하단 <b>[전체 다운로드]</b> 버튼이 보여요.</div>
+      <a class="btn outline" href="https://www.netflix.com/settings/viewing-history" target="_blank" rel="noopener noreferrer">내 시청 기록 페이지 열기 ↗</a>
+    </section>
+
+    <div class="features">
+      <div class="feat"><b>🔒 100% 로컬 분석</b><span>서버 전송 0%. CSV는 내 기기에서만 읽고 끝나요.</span></div>
+      <div class="feat"><b>🇰🇷 한국어·영어 CSV 완벽 파싱</b><span>다양한 날짜 형식, 시즌·파트·리미티드 시리즈 그룹핑 지원.</span></div>
+      <div class="feat"><b>🔥 도파민 폭발 데이 &amp; TOP 5</b><span>월별·요일별 패턴과 나만의 칭호를 자동 생성.</span></div>
+      <div class="feat"><b>📲 9:16 스토리 카드</b><span>1080×1920 PNG로 저장해 인스타 스토리에 바로 공유.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results" class="view">
+    <div id="resultRoot"></div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     utils
+  ========================================================= */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  var DOW_KR = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  var DOW_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* =========================================================
+     CSV parsing (RFC-4180 style: quotes, escaped quotes, newlines)
+  ========================================================= */
+  function parseCSV(text) {
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    var rows = [], row = [], cur = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += c;
+      } else {
+        if (c === '"') inQ = true;
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\r') {
+          if (text[i + 1] !== '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        } else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += c;
+      }
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.map(function (r) { return r.map(function (s) { return s.trim(); }); })
+               .filter(function (r) { return r.some(function (s) { return s !== ''; }); });
+  }
+
+  /* =========================================================
+     Date parsing: 26. 12. 21. / 2026. 12. 21. / 12/21/26 /
+     2026-12-21 / 21/12/2026 / 21.12.2026 / 2026년 12월 21일 ...
+  ========================================================= */
+  function makeDate(y, m, d) {
+    y = +y; m = +m; d = +d;
+    if (y < 100) y += 2000;
+    if (y < 2000 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+
+  function parseDate(str) {
+    if (str == null) return null;
+    var s = String(str).replace(/\uFEFF/g, '').trim().replace(/^"|"$/g, '').trim();
+    if (!s) return null;
+    var m;
+
+    // 2026. 12. 21. / 2026-12-21 / 2026/12/21 / 2026년 12월 21일
+    m = s.match(/^(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?\.?$/);
+    if (m) return makeDate(m[1], m[2], m[3]);
+
+    // 26. 12. 21. (2-digit year first, dotted — Korean Netflix export)
+    m = s.match(/^(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?$/);
+    if (m) return makeDate(m[1], m[2], m[3]);
+
+    // 12/21/26, 12/21/2026, 21/12/2026, 12-21-26, 21-12-2026
+    m = s.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{2,4})$/);
+    if (m) {
+      var a = +m[1], b = +m[2], y = +m[3], month, day;
+      if (a > 12 && b <= 12) { day = a; month = b; }        // 21/12/2026 (D/M/Y)
+      else if (b > 12 && a <= 12) { month = a; day = b; }   // 12/21/26  (M/D/Y)
+      else if (s.indexOf('/') >= 0) { month = a; day = b; } // ambiguous slash → US M/D/Y
+      else { day = a; month = b; }                          // ambiguous dash → D-M-Y
+      return makeDate(y, month, day);
+    }
+
+    // 21.12.2026 / 12.21.2026 (dotted, 4-digit year at the end)
+    m = s.match(/^(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})\s*\.?$/);
+    if (m) {
+      var a2 = +m[1], b2 = +m[2], y2 = +m[3], mo, dy;
+      if (a2 > 12 && b2 <= 12) { dy = a2; mo = b2; }
+      else if (b2 > 12 && a2 <= 12) { mo = a2; dy = b2; }
+      else { dy = a2; mo = b2; } // European default D.M.Y
+      return makeDate(y2, mo, dy);
+    }
+
+    // ISO date-time: 2026-12-21T00:00:00
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ]\d{1,2}:\d{2}/);
+    if (m) return makeDate(m[1], m[2], m[3]);
+
+    return null;
+  }
+
+  /* =========================================================
+     Title grouping: 시리즈 / 시즌 / 파트 / 리미티드 시리즈 / 부제
+  ========================================================= */
+  var SERIES_MARKER = new RegExp([
+    '(?:시즌|season)\\s*\\d+',                                    // 시즌 1 / Season 2 / 마지막 시즌 파트 1
+    '(?:파트|part)\\s*\\d+',                                      // 파트 1 / Part 2
+    '\\d+\\s*기(?:\\s*(?:파트|part)\\s*\\d+)?\\s*$',                // 1기 / 진격의 거인 3기 파트 1
+    '리미티드\\s*시리즈', 'limited\\s*series',                     // 리미티드 시리즈
+    '(?:에피소드|episode)\\s*#?\\s*\\d+',                           // 에피소드 1 / Episode #01
+    '파일럿\\s*에피소드', 'pilot\\s*episode',                       // 파일럿 에피소드
+    '^(?:제\\s*)?\\d+\\s*화(?:\\s|$)',                              // 1화 / 제1화 ...
+    '^\\d+\\s*부\\s*$',                                            // 1부 ( anthology part )
+    '^(?:챕터|chapter)\\s*\\d+', '^vol(?:ume)?\\.?\\s*\\d+',        // 챕터 1 / Vol.2
+    '^(?:스페셜|special)$', '^(?:최종화|finale)$'
+  ].join('|'), 'i');
+
+  function normalizeTitle(s) {
+    return String(s == null ? '' : s).replace(/\uFEFF/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function splitTitle(title) {
+    return title.split(/\s*[:：]\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  // first pass: explicit season / part / episode markers → base = first segment
+  function classifyTitle(title) {
+    var segs = splitTitle(title);
+    if (segs.length >= 2) {
+      for (var i = 1; i < segs.length; i++) {
+        if (SERIES_MARKER.test(segs[i])) return { isSeries: true, base: segs[0] };
+      }
+    }
+    return { isSeries: false, base: title };
+  }
+
+  function parseViewingCSV(text) {
+    var rows = parseCSV(text);
+    var raw = [];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (row.length < 2) continue;
+      var date = null, dateIdx = -1;
+      var d1 = parseDate(row[1]);
+      if (d1) { date = d1; dateIdx = 1; }
+      else {
+        var d0 = parseDate(row[0]);
+        if (d0) { date = d0; dateIdx = 0; }
+        else {
+          for (var k = 2; k < row.length; k++) {
+            var dk = parseDate(row[k]);
+            if (dk) { date = dk; dateIdx = k; break; }
+          }
+        }
+      }
+      if (!date) continue; // header row or junk
+      var rawTitle = dateIdx === 0 ? row[1] : row[0];
+      var title = normalizeTitle(rawTitle || '');
+      if (!title) continue;
+      raw.push({ title: title, date: date });
+    }
+
+    // pass 1: explicit markers
+    for (var i = 0; i < raw.length; i++) {
+      var c = classifyTitle(raw[i].title);
+      raw[i]._series = c.isSeries;
+      raw[i]._base = c.base;
+    }
+    // pass 2: subtitle-only series ("작품명: 부제1", "작품명: 부제2" …)
+    var pref = new Map();
+    for (var a = 0; a < raw.length; a++) {
+      if (raw[a]._series) continue;
+      var m = raw[a].title.match(/^(.+?)\s*[:：]\s*(.+)$/);
+      if (!m) continue;
+      var key = m[1].trim();
+      if (key.length < 2) continue;
+      if (!pref.has(key)) pref.set(key, new Set());
+      pref.get(key).add(raw[a].title);
+    }
+    for (var b = 0; b < raw.length; b++) {
+      if (raw[b]._series) continue;
+      var m2 = raw[b].title.match(/^(.+?)\s*[:：]\s*(.+)$/);
+      if (!m2) continue;
+      var key2 = m2[1].trim();
+      var set = pref.get(key2);
+      if (set && set.size >= 2) { raw[b]._series = true; raw[b]._base = key2; }
+    }
+
+    var out = raw.map(function (e) {
+      var d = e.date;
+      return {
+        title: e.title,
+        base: e._base,
+        isSeries: e._series,
+        year: d.getFullYear(), month: d.getMonth(), day: d.getDate(), dow: d.getDay(),
+        dateKey: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()),
+        ts: d.getTime(),
+        episode: e._series ? splitTitle(e.title).slice(1).join(' › ') : ''
+      };
+    });
+    out.sort(function (x, y) { return x.ts - y.ts; });
+    return out;
+  }
+
+  /* =========================================================
+     Sample data (100% fictional, Korean Netflix CSV style)
+  ========================================================= */
+  function buildSampleCSV() {
+    var seed = 20261221;
+    function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+    function fmtKR(d) { return String(d.getUTCFullYear()).slice(2) + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '.'; }
+    var rows = []; // [title, dateStr, ts]
+
+    var start = Date.UTC(2026, 0, 3), end = Date.UTC(2026, 11, 20);
+    var weekend = [], weekdays = [];
+    for (var t = start; t <= end; t += 86400000) {
+      var d = new Date(t), dow = d.getUTCDay();
+      if (dow === 0 || dow === 6) weekend.push(d);
+      else if (dow === 2 || dow === 4 || dow === 5) weekdays.push(d);
+    }
+    var dates = [];
+    weekend.forEach(function (d) { dates.push(d, d); });          // weekends weigh more
+    weekdays.filter(function (_, i) { return i % 3 === 0; }).forEach(function (d) { dates.push(d); });
+    dates.sort(function (a, b) { return a - b; });
+
+    function spread(titles) {
+      var chunks = [], i = 0;
+      while (i < titles.length) {
+        var c = Math.min(titles.length - i, 1 + Math.floor(rnd() * 2.7));
+        chunks.push(titles.slice(i, i + c)); i += c;
+      }
+      var picked = [], used = new Set(), guard = 0;
+      while (picked.length < chunks.length && guard++ < 4000) {
+        var k = Math.floor(rnd() * dates.length);
+        if (used.has(k)) continue;
+        used.add(k); picked.push(k);
+      }
+      picked.sort(function (a, b) { return a - b; });
+      chunks.forEach(function (ch, j) {
+        var day = dates[picked[Math.min(j, picked.length - 1)]];
+        ch.forEach(function (title) { rows.push([title, fmtKR(day), day.getTime()]); });
+      });
+    }
+    function seq(prefix, from, to, epFn) {
+      var arr = []; for (var i = from; i <= to; i++) arr.push(prefix + epFn(i)); return arr;
+    }
+
+    // --- series (episodes keep their order) ---
+    spread(seq('주술회전: 시즌 1: ', 1, 24, function (i) { return '에피소드 ' + i; })
+      .concat(seq('주술회전: 시즌 2: ', 1, 15, function (i) { return '에피소드 ' + i; })));
+    spread(seq('흑백요리사: 시즌 1: ', 1, 12, function (i) { return '에피소드 ' + i; })
+      .concat(seq('흑백요리사: 시즌 2: ', 1, 10, function (i) { return '에피소드 ' + i; })));
+    spread(seq('오징어 게임: 시즌 2: ', 1, 7, function (i) { return '에피소드 ' + i; })
+      .concat(seq('오징어 게임: 시즌 3: ', 1, 4, function (i) { return '에피소드 ' + i; })));
+    spread(seq('중증외상센터: 시즌 1: ', 1, 8, function (i) { return '에피소드 ' + i; }));
+    spread(seq('폭싹 속았수다: 시즌 1: ', 1, 10, function (i) { return '에피소드 ' + i; }));
+    spread(seq('솔로지옥: 시즌 4: ', 1, 10, function (i) { return '에피소드 ' + i; }));
+    spread(seq('선재 업고 튀어: 시즌 1: ', 1, 8, function (i) { return i + '화'; }));
+    spread(seq('데블스 플랜: 시즌 2: ', 1, 5, function (i) { return '에피소드 ' + i; }));
+    spread(seq('정신병동에도 아침이 와요: 시즌 1: ', 1, 6, function (i) { return i + '화'; }));
+    spread(seq('지옥: 시즌 2: ', 1, 6, function (i) { return '에피소드 ' + i; }));
+
+    // --- movies / specials (spread) ---
+    spread(['케이팝 데몬 헌터스', '케이팝 데몬 헌터스', '케이팝 데몬 헌터스']);
+    spread(['서브스턴스']);
+    spread(['인터스텔라']);
+    spread(['위플래시']);
+    spread(['극한직업']);
+    spread(['하얼빈']);
+    spread(['소방관']);
+
+    // --- forced dopamine day: 2026-11-15 (Sun) — 12편 ---
+    var dopDay = Date.UTC(2026, 10, 15);
+    var dopStr = fmtKR(new Date(dopDay));
+    seq('주술회전: 시즌 2: ', 16, 23, function (i) { return '에피소드 ' + i; }).forEach(function (t) { rows.push([t, dopStr, dopDay]); });
+    rows.push(['오징어 게임: 시즌 3: 에피소드 5', dopStr, dopDay]);
+    rows.push(['오징어 게임: 시즌 3: 에피소드 6', dopStr, dopDay]);
+    rows.push(['케이팝 데몬 헌터스', dopStr, dopDay]);
+    rows.push(['서브스턴스', dopStr, dopDay]);
+
+    // --- previous year (so the year dropdown has another option) ---
+    function push25(title, iso) {
+      var ts = Date.parse(iso + 'T00:00:00Z');
+      rows.push([title, fmtKR(new Date(ts)), ts]);
+    }
+    for (var e = 1; e <= 9; e++) push25('오징어 게임: 시즌 1: 에피소드 ' + e, '2025-12-' + pad2(19 + e));
+    for (var g = 1; g <= 6; g++) push25('지옥: 시즌 1: 에피소드 ' + g, '2025-12-' + pad2(10 + g));
+    push25('인터스텔라', '2025-12-28');
+
+    rows.sort(function (a, b) { return a[2] - b[2]; });
+    var lines = ['제목,날짜'];
+    rows.forEach(function (r) { lines.push('"' + r[0].replace(/"/g, '""') + '",' + r[1]); });
+    return lines.join('\n');
+  }
+
+  /* =========================================================
+     Analysis
+  ========================================================= */
+  function analyze(entries, year) {
+    var list = entries.filter(function (e) { return e.year === year; });
+    var wm = new Map();
+    list.forEach(function (e) {
+      var key = e.base;
+      if (!wm.has(key)) wm.set(key, { name: key, isSeries: e.isSeries, count: 0, eps: new Set(), dates: new Set() });
+      var w = wm.get(key);
+      w.count++; w.eps.add(e.title); w.dates.add(e.dateKey);
+      if (e.isSeries) w.isSeries = true;
+    });
+    var works = Array.from(wm.values()).sort(function (a, b) {
+      return b.count - a.count || b.eps.size - a.eps.size || a.name.localeCompare(b.name, 'ko');
+    });
+    works.forEach(function (w, i) { w.rank = i + 1; });
+
+    var total = list.length;
+    var days = new Set(list.map(function (e) { return e.dateKey; })).size;
+    var monthCounts = new Array(12).fill(0), dowCounts = new Array(7).fill(0);
+    var dayMap = new Map(), seriesEntries = 0;
+    list.forEach(function (e) {
+      monthCounts[e.month]++; dowCounts[e.dow]++;
+      if (e.isSeries) seriesEntries++;
+      if (!dayMap.has(e.dateKey)) dayMap.set(e.dateKey, { key: e.dateKey, count: 0, works: new Set(), eps: new Set(), ts: e.ts, month: e.month, day: e.day, dow: e.dow });
+      var d = dayMap.get(e.dateKey);
+      d.count++; d.works.add(e.base); d.eps.add(e.title);
+    });
+    var maxDay = null;
+    dayMap.forEach(function (d) {
+      if (!maxDay || d.count > maxDay.count || (d.count === maxDay.count && d.works.size > maxDay.works.size)) maxDay = d;
+    });
+    if (maxDay) maxDay.worksList = Array.from(maxDay.works);
+
+    var movieEntries = total - seriesEntries;
+    var seriesShare = total ? seriesEntries / total : 0;
+    var movieShare = total ? movieEntries / total : 0;
+    var top = works[0] || null;
+    var activeMonths = monthCounts.filter(function (n) { return n > 0; }).length;
+    var bestDow = 0;
+    for (var i = 1; i < 7; i++) if (dowCounts[i] > dowCounts[bestDow]) bestDow = i;
+    var weekendRatio = total ? (dowCounts[0] + dowCounts[6]) / total : 0;
+
+    var patterns = [];
+    if (weekendRatio >= 0.4) patterns.push('주말마다 넷플릭스랑 동거한 사람');
+    if (maxDay && maxDay.count >= 6) patterns.push('한 번 켜면 끝장보는 정주행 머신');
+    if (works.length >= 15) patterns.push('다작 탐색가');
+    if (top && top.count >= 15) patterns.push('정주행의 신');
+    if (seriesShare >= 0.8) patterns.push('시리즈물에 진심인 사람');
+    if (movieShare >= 0.5) patterns.push('영화관 없는 주말엔 넷플릭스');
+    if (activeMonths >= 10) patterns.push('365일 내내 곁에 둔 사람');
+    if (days && total / days >= 2.2) patterns.push('한 번 앉으면 몰아보는 타입');
+    var generic = ['틈날 때마다 넷플릭스 켜는 사람', '취향 확고한 넷플릭스 러버', '오늘도 정주행 중인 사람'];
+    var gi = 0;
+    while (patterns.length < 2 && gi < generic.length) patterns.push(generic[gi++]);
+
+    var headline = top ? '『' + top.name + '』에 미친 사람' : '넷플릭스와 함께한 사람';
+
+    return {
+      year: year, list: list, total: total, days: days, works: works, top: top,
+      monthCounts: monthCounts, dowCounts: dowCounts, bestDow: bestDow,
+      maxDay: maxDay, seriesEntries: seriesEntries, movieEntries: movieEntries,
+      seriesShare: seriesShare, movieShare: movieShare,
+      activeMonths: activeMonths, weekendRatio: weekendRatio,
+      patterns: patterns.slice(0, 3), allPatterns: patterns, headline: headline
+    };
+  }
+
+  function dopamineComment(day) {
+    if (!day) return '';
+    var n = day.count, w = day.works.size;
+    var wk = day.dow === 0 || day.dow === 6;
+    var parts = [];
+    if (n >= 15) parts.push('하루에 ' + n + '편이라니… 넷플릭스가 당신의 하루를 통째로 가져간 날이에요.');
+    else if (n >= 10) parts.push('하루에 ' + n + '편 몰아보기! 이 정도면 도파민 폭발은 기본이고, 다음 날까지 여운이 남았겠어요.');
+    else if (n >= 6) parts.push('하루에 ' + n + '편을 연달아 본 날, 한 번 켜면 멈출 수 없는 정주행 본능이 폭발했어요.');
+    else parts.push('하루에 ' + n + '편을 몰아본 날이에요. 소소하지만 확실한 도파민 충전!');
+    if (w >= 4) parts.push(w + '개 작품을 갈아타며 취향 탐색까지 완료한 날.');
+    else if (wk) parts.push('주말을 넷플릭스에게 온전히 바친 날이죠.');
+    else parts.push('평일인데도 이 정도라니, 다음 날 일정은 괜찮으셨나요?');
+    if (w === 1) parts.push('한 작품에 푹 빠져서 끝까지 달렸어요.');
+    return parts.join(' ');
+  }
+
+  /* =========================================================
+     State + views
+  ========================================================= */
+  var state = {
+    allEntries: [], years: [], year: null, analysis: null,
+    recommend: { work: '', text: '' }, isSample: false, elapsed: 0
+  };
+
+  function showView(name) {
+    var l = $('#landing'), r = $('#results');
+    if (l) l.classList.toggle('active', name === 'landing');
+    if (r) r.classList.toggle('active', name === 'results');
+  }
+  function setDzMessage(msg, isErr) {
+    var el = $('#dzMsg'); if (!el) return;
+    el.textContent = msg || '';
+    var dz = $('#dropzone'); if (dz) dz.classList.toggle('err', !!isErr);
+  }
+
+  function loadEntries(entries, opts) {
+    opts = opts || {};
+    state.allEntries = entries;
+    state.isSample = !!opts.isSample;
+    state.elapsed = opts.elapsed || 0;
+    var years = Array.from(new Set(entries.map(function (e) { return e.year; }))).sort(function (a, b) { return b - a; });
+    state.years = years;
+    state.year = years.indexOf(2026) >= 0 ? 2026 : years[0];
+    analyzeCurrent();
+    showView('results');
+    window.scrollTo(0, 0);
+  }
+
+  function analyzeCurrent() {
+    state.analysis = analyze(state.allEntries, state.year);
+    var top = state.analysis.top;
+    state.recommend = {
+      work: top ? top.name : '',
+      text: top ? top.name + ' 안 본 뇌 삽니다' : ''
+    };
+    renderResults();
+    drawStoryCard();
+  }
+
+  function getRec() {
+    var a = state.analysis;
+    var work = state.recommend.work || (a && a.top ? a.top.name : '');
+    var text = (state.recommend.text || '').trim();
+    if (!text) text = work ? work + ' 안 본 뇌 삽니다' : '인생 작품 강력 추천!';
+    return { work: work, text: text };
+  }
+
+  /* =========================================================
+     Results rendering
+  ========================================================= */
+  function renderResults() {
+    var a = state.analysis, year = state.year;
+    var root = $('#resultRoot');
+    if (!a || !a.total) {
+      root.innerHTML = '<div class="card"><h2>이 연도에는 시청 기록이 없어요.</h2><p class="muted">다른 연도를 선택하거나 다른 CSV를 올려 주세요.</p></div>';
+      return;
+    }
+    var pctSeries = Math.round(a.seriesShare * 100), pctMovie = 100 - pctSeries;
+    var maxMonth = Math.max.apply(null, a.monthCounts.concat([1]));
+    var maxDow = Math.max.apply(null, a.dowCounts.concat([1]));
+    var top5 = a.works.slice(0, 5);
+    var topCount = top5.length ? top5[0].count : 1;
+    var yearOpts = state.years.map(function (y) {
+      return '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>' + y + '년</option>';
+    }).join('');
+
+    // monthly bars
+    var monthBars = '';
+    for (var m = 0; m < 12; m++) {
+      var cnt = a.monthCounts[m];
+      var h = cnt ? Math.max(4, Math.round(cnt / maxMonth * 100)) : 0;
+      monthBars += '<div class="bar-col' + (cnt === maxMonth && cnt > 0 ? ' max' : '') + '">' +
+        '<div class="bar-val">' + (cnt ? cnt : '') + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="height:' + h + '%"></div></div>' +
+        '<div class="bar-label">' + (m + 1) + '월</div></div>';
+    }
+    // weekday bars (Mon → Sun)
+    var dowOrder = [1, 2, 3, 4, 5, 6, 0];
+    var dowBars = dowOrder.map(function (d) {
+      var c = a.dowCounts[d];
+      var h = c ? Math.max(4, Math.round(c / maxDow * 100)) : 0;
+      return '<div class="bar-col' + (c === maxDow && c > 0 ? ' max' : '') + '">' +
+        '<div class="bar-val">' + (c ? c : '') + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="height:' + h + '%"></div></div>' +
+        '<div class="bar-label">' + DOW_SHORT[d] + '</div></div>';
+    }).join('');
+
+    // top 5
+    var topList = top5.map(function (w) {
+      var meta = w.isSeries ? (w.count + '편 · 에피소드 ' + w.eps.size + '개') : (w.count + '회 시청');
+      var unit = w.isSeries ? '편' : '회';
+      var bw = Math.max(6, Math.round(w.count / topCount * 100));
+      return '<li>' +
+        '<span class="rank">' + w.rank + '</span>' +
+        '<div class="top-main">' +
+          '<div class="top-row"><span class="top-name">' + esc(w.name) + '</span><span class="top-meta">' + meta + '</span></div>' +
+          '<div class="bar"><div style="width:' + bw + '%"></div></div>' +
+        '</div>' +
+        '<span class="top-count">' + w.count + '<small>' + unit + '</small></span>' +
+      '</li>';
+    }).join('');
+
+    // dopamine day
+    var md = a.maxDay;
+    var mdTitles = md ? md.worksList || Array.from(md.works) : [];
+    var mdChips = mdTitles.slice(0, 4).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+      (mdTitles.length > 4 ? '<span class="tag">+' + (mdTitles.length - 4) + '개 작품</span>' : '');
+    var mdLabel = md ? (md.ts ? new Date(md.ts).getFullYear() : year) + '년 ' + (md.month + 1) + '월 ' + md.day + '일 (' + DOW_SHORT[md.dow] + ')' : '-';
+
+    // recommendation chips
+    var chips = top5.map(function (w) {
+      return '<button type="button" class="chip-btn' + (w.name === state.recommend.work ? ' active' : '') + '" data-work="' + esc(w.name) + '">' + esc(w.name) + '</button>';
+    }).join('');
+
+    var avgPerDay = a.days ? (a.total / a.days) : 0;
+    var yearPct = Math.min(100, Math.round(a.days / 365 * 100));
+
+    root.innerHTML =
+    '<div class="result-toolbar">' +
+      '<div class="left">' +
+        '<label class="sr-only" for="yearSelect">분석 연도 선택</label>' +
+        '<select id="yearSelect" class="select">' + yearOpts + '</select>' +
+        (state.isSample ? '<span class="sample-badge">샘플 데이터 체험 중</span>' : '<span class="sample-badge real">✓ 내 CSV 분석 완료</span>') +
+        '<span class="muted small">' + (state.elapsed ? '⏱ ' + Math.max(1, Math.round(state.elapsed)) + 'ms · ' : '') + esc(state.allEntries.length) + '개 기록 인식</span>' +
+      '</div>' +
+      '<div class="left"><button id="resetBtn" type="button" class="btn tiny ghost">← 다른 기록 분석하기</button></div>' +
+    '</div>' +
+
+    '<section class="card hero-result">' +
+      '<div class="eyebrow">' + year + '년, 당신의 넷플릭스 칭호</div>' +
+      '<h2 class="persona">' + esc(a.headline) + '</h2>' +
+      '<div class="persona-badges">' + a.patterns.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' +
+      '<p class="hero-sub">' + year + '년 한 해 동안 <b>' + a.total + '편</b>을 <b>' + a.days + '일</b>에 걸쳐, <b>' + a.works.length + '개</b> 작품과 함께했어요.</p>' +
+    '</section>' +
+
+    '<section class="stat-grid">' +
+      '<div class="card stat"><div class="stat-label">총 시청 편수</div><div class="stat-value">' + a.total + '<small>편</small></div><div class="stat-sub">시청한 날 하루 평균 ' + avgPerDay.toFixed(1) + '편</div></div>' +
+      '<div class="card stat"><div class="stat-label">함께한 날</div><div class="stat-value">' + a.days + '<small>일</small></div><div class="stat-sub">1년의 ' + yearPct + '%를 함께</div></div>' +
+      '<div class="card stat"><div class="stat-label">최애 요일</div><div class="stat-value">' + DOW_KR[a.bestDow] + '</div><div class="stat-sub">' + a.dowCounts[a.bestDow] + '편 시청</div></div>' +
+      '<div class="card stat"><div class="stat-label">만난 작품</div><div class="stat-value">' + a.works.length + '<small>작품</small></div><div class="stat-sub">시리즈 ' + top5.length + '개 이상 · 영화·단편 포함</div></div>' +
+    '</section>' +
+
+    '<section class="card split-card">' +
+      '<div class="card-head"><h3>영화 vs 시리즈</h3><span class="muted small">시청 편수 기준</span></div>' +
+      '<div class="split-bar"><div class="split-series" style="width:' + pctSeries + '%"></div><div class="split-movie" style="width:' + pctMovie + '%"></div></div>' +
+      '<div class="split-legend"><span><i class="dot series"></i>시리즈 ' + a.seriesEntries + '편 · ' + pctSeries + '%</span><span><i class="dot movie"></i>영화·단편 ' + a.movieEntries + '편 · ' + pctMovie + '%</span></div>' +
+    '</section>' +
+
+    '<section class="card dopamine">' +
+      '<div class="dop-head"><span class="flame">🔥</span><div><div class="eyebrow">도파민 폭발 데이</div><h3>' + mdLabel + '</h3></div>' +
+      '<div class="dop-count"><b>' + (md ? md.count : 0) + '</b>편</div></div>' +
+      '<div class="chips">' + mdChips + '</div>' +
+      '<p class="dop-comment">' + esc(dopamineComment(md)) + '</p>' +
+    '</section>' +
+
+    '<section class="card top5">' +
+      '<div class="card-head"><h3>' + year + ' 최애 작품 TOP 5</h3><span class="muted small">시청 편수 기준</span></div>' +
+      '<ol class="top-list">' + topList + '</ol>' +
+    '</section>' +
+
+    '<div class="charts">' +
+      '<section class="card"><div class="card-head"><h3>월별 시청 패턴</h3><span class="muted small">' + year + '년</span></div><div class="month-bars">' + monthBars + '</div></section>' +
+      '<section class="card"><div class="card-head"><h3>요일별 시청 패턴</h3><span class="muted small">가장 많이 본 날: ' + DOW_KR[a.bestDow] + '</span></div><div class="dow-bars">' + dowBars + '</div></section>' +
+    '</div>' +
+
+    '<section class="card reco-card">' +
+      '<div class="card-head"><h3>『이건 꼭 보시오』 나만의 추천 도장</h3><span class="muted small">실시간 반영</span></div>' +
+      '<p class="muted small" style="margin:0">TOP 5 중 하나를 고르거나, 한 줄 추천평을 직접 써 보세요. 아래 도장과 스토리 카드에 바로 반영돼요.</p>' +
+      '<div class="chips" id="recChips">' + chips + '</div>' +
+      '<label class="input-label" for="recInput">한 줄 추천평</label>' +
+      '<div class="rec-row"><input id="recInput" type="text" maxlength="42" value="' + esc(state.recommend.text) + '" autocomplete="off" spellcheck="false"><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
+      '<div class="stamp-preview">' +
+        '<div class="stamp-quote">“<span id="stampQuote"></span>”</div>' +
+        '<div class="stamp" aria-label="이건 꼭 보시오"><span>이건<br>꼭 보시오</span></div>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="card story-sec">' +
+      '<div class="card-head"><h3>9:16 인스타 스토리 카드</h3><span class="badge-dim">1080 × 1920 PNG</span></div>' +
+      '<div class="story-wrap">' +
+        '<div class="canvas-frame"><canvas id="storyCanvas" width="1080" height="1920"></canvas></div>' +
+        '<div class="story-actions">' +
+          '<button id="saveCardBtn" type="button" class="btn primary">⬇️ 스토리 이미지 저장하기</button>' +
+          '<button id="shareCardBtn" type="button" class="btn outline">📲 공유하기</button>' +
+          '<p class="muted small">저장한 PNG를 인스타 스토리에 그대로 올리면 돼요. 카드에는 칭호·TOP 5·도파민 데이·추천 도장이 담겨요.</p>' +
+          '<p class="muted small">💡 추천평을 바꾸면 카드도 실시간으로 다시 그려져요.</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    '<footer class="result-foot">' +
+      '<p>🔒 모든 분석은 이 브라우저 안에서만 실행됐어요. 올린 CSV는 어디에도 전송·저장되지 않았습니다.</p>' +
+      '<p class="muted small">2026 내 넷플릭스 연말결산 · 비공식 팬메이드 도구 (Netflix와 제휴하지 않음)</p>' +
+    '</footer>';
+
+    // set live quote text via textContent (safe)
+    updateRecoQuoteOnly();
+    bindResultEvents();
+  }
+
+  function updateRecoQuoteOnly() {
+    var el = $('#stampQuote');
+    if (el) el.textContent = getRec().text;
+  }
+
+  function bindResultEvents() {
+    var root = $('#resultRoot');
+    var sel = $('#yearSelect', root);
+    if (sel) sel.addEventListener('change', function () {
+      state.year = +sel.value;
+      analyzeCurrent();
+    });
+    var reset = $('#resetBtn', root);
+    if (reset) reset.addEventListener('click', function () {
+      setDzMessage('', false);
+      showView('landing');
+      window.scrollTo(0, 0);
+    });
+
+    var chips = root.querySelectorAll('#recChips .chip-btn');
+    Array.prototype.forEach.call(chips, function (btn) {
+      btn.addEventListener('click', function () {
+        var work = btn.getAttribute('data-work');
+        state.recommend.work = work;
+        state.recommend.text = work + ' 안 본 뇌 삽니다';
+        var inp = $('#recInput', root); if (inp) inp.value = state.recommend.text;
+        Array.prototype.forEach.call(chips, function (b) { b.classList.toggle('active', b === btn); });
+        updateRecoQuoteOnly();
+        scheduleDraw();
+      });
+    });
+    var inp = $('#recInput', root);
+    if (inp) inp.addEventListener('input', function () {
+      state.recommend.text = inp.value;
+      updateRecoQuoteOnly();
+      scheduleDraw();
+    });
+    var rb = $('#recResetBtn', root);
+    if (rb) rb.addEventListener('click', function () {
+      state.recommend.text = state.recommend.work + ' 안 본 뇌 삽니다';
+      if (inp) inp.value = state.recommend.text;
+      updateRecoQuoteOnly();
+      scheduleDraw();
+    });
+    var saveBtn = $('#saveCardBtn', root);
+    if (saveBtn) saveBtn.addEventListener('click', saveCardImage);
+    var shareBtn = $('#shareCardBtn', root);
+    if (shareBtn) shareBtn.addEventListener('click', shareCardImage);
+  }
+
+  /* =========================================================
+     9:16 story card (Canvas 1080 × 1920)
+  ========================================================= */
+  var CARD_W = 1080, CARD_H = 1920;
+  var FONT = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  var drawTimer = null;
+  function scheduleDraw() {
+    clearTimeout(drawTimer);
+    drawTimer = setTimeout(function () { drawStoryCard(); }, 90);
+  }
+
+  var fontsReady = (function () {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    try {
+      var p = Promise.all([
+        document.fonts.load('900 80px "Pretendard Variable"', '가'),
+        document.fonts.load('800 40px "Pretendard Variable"', '가'),
+        document.fonts.load('700 30px "Pretendard Variable"', '가'),
+        document.fonts.load('500 24px "Pretendard Variable"', '가')
+      ]);
+      var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+      return Promise.race([p, timeout]).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  })();
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    r = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    var lines = [], line = '';
+    var chars = Array.from(String(text));
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === '\n') { lines.push(line); line = ''; continue; }
+      var test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) { lines.push(line); line = (ch === ' ') ? '' : ch; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function fitLines(ctx, text, maxWidth, maxLines, startSize, minSize, weight) {
+    var size = startSize, lines;
+    while (size >= minSize) {
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      lines = wrapText(ctx, text, maxWidth);
+      if (lines.length <= maxLines) return { size: size, lines: lines };
+      size -= 2;
+    }
+    ctx.font = weight + ' ' + minSize + 'px ' + FONT;
+    lines = wrapText(ctx, text, maxWidth);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+    }
+    return { size: minSize, lines: lines };
+  }
+
+  function ellipsize(ctx, text, maxWidth) {
+    text = String(text);
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1);
+    return t + '…';
+  }
+
+  function perforation(ctx, y) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(CARD_W - 56, y); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBarcode(ctx, x, y, w, h, seedStr) {
+    var hsh = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) { hsh ^= seedStr.charCodeAt(i); hsh = Math.imul(hsh, 16777619) >>> 0; }
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    var cx = x, idx = 0;
+    while (cx < x + w - 4) {
+      hsh = (Math.imul(hsh, 1664525) + 1013904223) >>> 0;
+      var bw = 2 + (hsh % 5);
+      var gap = 2 + ((hsh >>> 8) % 4);
+      if (idx % 2 === 0) ctx.fillRect(cx, y, Math.min(bw, x + w - cx), h);
+      cx += bw + gap; idx++;
+    }
+    ctx.restore();
+  }
+
+  function drawStamp(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.2);
+    ctx.strokeStyle = '#E50914';
+    ctx.fillStyle = '#E50914';
+    ctx.lineWidth = Math.max(4, r * 0.075);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = Math.max(2, r * 0.028);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.83, 0, Math.PI * 2); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.round(r * 0.21) + 'px ' + FONT;
+    ctx.fillText('★', 0, -r * 0.55);
+    ctx.fillText('★', 0, r * 0.55);
+    var fs = Math.round(r * 0.34);
+    ctx.font = '900 ' + fs + 'px ' + FONT;
+    ctx.fillText('이건', 0, -r * 0.2);
+    ctx.fillText('꼭 보시오', 0, r * 0.24);
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawMonthStrip(ctx, x, y, w, monthCounts) {
+    var max = Math.max.apply(null, monthCounts.concat([1]));
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9A9AA8';
+    ctx.font = '700 22px ' + FONT;
+    ctx.fillText('월별 시청 리듬', x, y + 20);
+    var barH = 60, baseY = y + 32 + barH;
+    var slot = w / 12, bw = Math.min(44, slot - 16);
+    for (var i = 0; i < 12; i++) {
+      var cx = x + slot * i + slot / 2;
+      var n = monthCounts[i];
+      var h = n ? Math.max(5, Math.round(n / max * barH)) : 2;
+      ctx.fillStyle = n ? (n === max ? '#FF4B54' : 'rgba(229,9,20,0.55)') : 'rgba(255,255,255,0.08)';
+      rr(ctx, cx - bw / 2, baseY - h, bw, h, 6);
+      ctx.fill();
+      ctx.fillStyle = '#6E6E80';
+      ctx.font = '600 16px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), cx, baseY + 18);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  async function drawStoryCard() {
+    var canvas = document.getElementById('storyCanvas');
+    if (!canvas || !state.analysis || !state.analysis.total) return;
+    await fontsReady;
+    var ctx = canvas.getContext('2d');
+    var W = CARD_W, M = 72, FOOT_Y = 1760;
+    var a = state.analysis, year = state.year, rec = getRec();
+    var ma = state.analysis;
+
+    ctx.save();
+    ctx.clearRect(0, 0, W, CARD_H);
+
+    // background
+    ctx.fillStyle = '#0B0B0F';
+    ctx.fillRect(0, 0, W, CARD_H);
+    var g = ctx.createRadialGradient(540, 60, 0, 540, 60, 940);
+    g.addColorStop(0, 'rgba(229,9,20,0.42)');
+    g.addColorStop(0.5, 'rgba(229,9,20,0.11)');
+    g.addColorStop(1, 'rgba(11,11,15,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 1040);
+    g = ctx.createLinearGradient(0, 1360, 0, 1920);
+    g.addColorStop(0, 'rgba(11,11,15,0)');
+    g.addColorStop(1, 'rgba(72,2,8,0.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, 1360, W, 560);
+
+    // ---- header ----
+    rr(ctx, M, 70, 72, 72, 16);
+    ctx.fillStyle = '#E50914'; ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 46px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N', M + 36, 70 + 39);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 34px ' + FONT;
+    ctx.fillText('NETFLIX WRAPPED', M + 96, 108);
+    ctx.fillStyle = '#9A9AA8';
+    ctx.font = '500 24px ' + FONT;
+    ctx.fillText(year + ' 내 넷플릭스 연말결산', M + 96, 144);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7A7A8C';
+    ctx.font = '600 22px ' + FONT;
+    ctx.fillText('ORIGINAL RECEIPT', W - M, 108);
+    ctx.fillText('NO. NW-' + year + '-' + String(a.total).padStart(3, '0'), W - M, 142);
+    ctx.textAlign = 'left';
+    perforation(ctx, 198);
+
+    // ---- headline ----
+    ctx.fillStyle = '#FF4B54';
+    ctx.font = '800 30px ' + FONT;
+    ctx.fillText(year + '년, 당신의 넷플릭스 칭호', M, 266);
+
+    var titleFit = fitLines(ctx, a.headline, W - 2 * M, 2, 84, 52, 900);
+    var tSize = titleFit.size, tLH = Math.round(tSize * 1.14);
+    var y = 266 + 34 + tSize;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 ' + tSize + 'px ' + FONT;
+    for (var tl = 0; tl < titleFit.lines.length; tl++) {
+      ctx.fillText(titleFit.lines[tl], M, y);
+      if (tl < titleFit.lines.length - 1) y += tLH;
+    }
+    var titleEndY = y;
+
+    // ---- pattern titles ----
+    var patText = a.patterns.join('  ·  ');
+    var patFit = fitLines(ctx, patText, W - 2 * M, 2, 34, 24, 700);
+    var pSize = patFit.size, pLH = Math.round(pSize * 1.28);
+    var py = titleEndY + 38 + pSize;
+    ctx.fillStyle = '#FF8A90';
+    ctx.font = '700 ' + pSize + 'px ' + FONT;
+    for (var pl = 0; pl < patFit.lines.length; pl++) {
+      ctx.fillText(patFit.lines[pl], M, py);
+      if (pl < patFit.lines.length - 1) py += pLH;
+    }
+    var patEndY = py;
+
+    // ---- stat boxes ----
+    var statsTop = patEndY + 28;
+    var boxGap = 18, boxH = 150;
+    var boxW = (W - 2 * M - 2 * boxGap) / 3;
+    var stats = [
+      { label: '총 시청 편수', value: String(a.total), unit: '편' },
+      { label: '함께한 날', value: String(a.days), unit: '일' },
+      { label: '최애 요일', value: DOW_KR[a.bestDow], unit: a.dowCounts[a.bestDow] + '편' }
+    ];
+    for (var s = 0; s < 3; s++) {
+      var bx = M + s * (boxW + boxGap);
+      rr(ctx, bx, statsTop, boxW, boxH, 20);
+      ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9A9AA8';
+      ctx.font = '500 24px ' + FONT;
+      ctx.fillText(stats[s].label, bx + 26, statsTop + 46);
+      var isNum = /^\d+$/.test(stats[s].value);
+      var vs = isNum ? 56 : 44;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 ' + vs + 'px ' + FONT;
+      ctx.fillText(stats[s].value, bx + 26, statsTop + 116);
+      var vw = ctx.measureText(stats[s].value).width;
+      ctx.fillStyle = '#9A9AA8';
+      ctx.font = '600 24px ' + FONT;
+      ctx.fillText(stats[s].unit, bx + 26 + vw + 8, statsTop + 116);
+    }
+    var statsEnd = statsTop + boxH;
+
+    // ---- perforation ----
+    var perfY = statsEnd + 34;
+    perforation(ctx, perfY);
+
+    // ---- TOP 5 ----
+    var topHeadY = perfY + 56;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 34px ' + FONT;
+    ctx.fillText('TOP 5 최애 작품', M, topHeadY);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7A7A8C';
+    ctx.font = '600 22px ' + FONT;
+    ctx.fillText('시청 편수 기준', W - M, topHeadY);
+    ctx.textAlign = 'left';
+
+    var top5 = a.works.slice(0, 5);
+    var topMax = top5.length ? top5[0].count : 1;
+    var rowH = 58;
+    var rowsTop = topHeadY + 18;
+    for (var r = 0; r < top5.length; r++) {
+      var w = top5[r];
+      var ry = rowsTop + r * rowH;
+      ctx.fillStyle = '#FF4B54';
+      ctx.font = '900 30px ' + FONT;
+      ctx.fillText(String(w.rank), M, ry + 26);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 32px ' + FONT;
+      var barX = M + 54, barW = (W - M - 112) - barX;
+      ctx.fillText(ellipsize(ctx, w.name, barW - 10), barX, ry + 26);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 30px ' + FONT;
+      ctx.fillText(w.count + (w.isSeries ? '편' : '회'), W - M, ry + 26);
+      ctx.textAlign = 'left';
+      // bar
+      rr(ctx, barX, ry + 38, barW, 8, 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+      var fw = Math.max(14, Math.round(w.count / topMax * barW));
+      rr(ctx, barX, ry + 38, fw, 8, 4);
+      ctx.fillStyle = '#E50914'; ctx.fill();
+    }
+    var topEnd = rowsTop + Math.max(1, top5.length) * rowH;
+
+    // ---- dopamine day box ----
+    var dTop = topEnd + 22, dH = 148;
+    rr(ctx, M, dTop, W - 2 * M, dH, 24);
+    ctx.fillStyle = 'rgba(229,9,20,0.10)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(229,9,20,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+    var md = a.maxDay;
+    ctx.fillStyle = '#FF6B72';
+    ctx.font = '800 26px ' + FONT;
+    ctx.fillText('🔥 도파민 폭발 데이', M + 28, dTop + 44);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 40px ' + FONT;
+    ctx.fillText(md ? (year + '. ' + (md.month + 1) + '. ' + md.day + '. (' + DOW_SHORT[md.dow] + ')') : '-', M + 28, dTop + 92);
+    var mdTitles = md ? (md.worksList || Array.from(md.works)) : [];
+    var mdText = mdTitles.slice(0, 3).join(' · ') + (mdTitles.length > 3 ? ' 외 ' + (mdTitles.length - 3) + '개' : '');
+    ctx.fillStyle = '#C9C9D6';
+    ctx.font = '500 24px ' + FONT;
+    ctx.fillText(ellipsize(ctx, mdText, W - 2 * M - 220), M + 28, dTop + 126);
+    if (md) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 66px ' + FONT;
+      ctx.fillText(String(md.count), W - M - 74, dTop + 100);
+      ctx.fillStyle = '#9A9AA8';
+      ctx.font = '600 26px ' + FONT;
+      ctx.fillText('편', W - M - 30, dTop + 100);
+      ctx.textAlign = 'left';
+    }
+    var cursor = dTop + dH;
+
+    // ---- monthly strip (only when space allows) ----
+    var remain = FOOT_Y - cursor;
+    if (remain >= 390) {
+      var mTop = cursor + 16;
+      drawMonthStrip(ctx, M, mTop, W - 2 * M, a.monthCounts);
+      cursor = mTop + 116;
+    }
+
+    // ---- stamp / recommendation box ----
+    var stampTop = cursor + 16;
+    var stampH = Math.min(320, (FOOT_Y - 16) - stampTop);
+    if (stampH < 200) { stampTop = cursor + 10; stampH = (FOOT_Y - 12) - stampTop; }
+    rr(ctx, M, stampTop, W - 2 * M, stampH, 26);
+    ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fill();
+    ctx.save();
+    ctx.setLineDash([12, 10]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+
+    var r = Math.min(88, stampH / 2 - 24);
+    var stampCx = W - M - r - 30, stampCy = stampTop + stampH / 2;
+    var qLeft = M + 30, qMax = (stampCx - r - 26) - qLeft;
+
+    ctx.fillStyle = '#FF5A63';
+    ctx.font = '800 24px ' + FONT;
+    ctx.fillText('『이건 꼭 보시오』 한 줄 추천평', qLeft, stampTop + 44);
+
+    var quote = '“' + rec.text + '”';
+    var qSize = 42, qLH, qLines;
+    var qSpace = stampH - 72 - 18;
+    for (;;) {
+      ctx.font = '800 ' + qSize + 'px ' + FONT;
+      qLH = Math.round(qSize * 1.28);
+      qLines = wrapText(ctx, quote, qMax);
+      if (qLines.length * qLH <= qSpace || qSize <= 22) break;
+      qSize -= 2;
+    }
+    var maxQLines = Math.max(1, Math.floor(qSpace / qLH));
+    if (qLines.length > maxQLines) {
+      qLines = qLines.slice(0, maxQLines);
+      qLines[maxQLines - 1] = ellipsize(ctx, qLines[maxQLines - 1] + '…', qMax);
+    }
+    var qBlockH = qLines.length * qLH;
+    var qStart = stampTop + 66 + (stampH - 66 - qBlockH) / 2 + qSize * 0.86;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 ' + qSize + 'px ' + FONT;
+    for (var ql = 0; ql < qLines.length; ql++) ctx.fillText(qLines[ql], qLeft, qStart + ql * qLH);
+
+    drawStamp(ctx, stampCx, stampCy, r);
+
+    // ---- footer ----
+    perforation(ctx, FOOT_Y);
+    drawBarcode(ctx, (W - 300) / 2, FOOT_Y + 24, 300, 44, year + '-' + a.total + '-' + a.headline);
+    var now = new Date();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8A8A9A';
+    ctx.font = '500 22px ' + FONT;
+    ctx.fillText(now.getFullYear() + '.' + pad2(now.getMonth() + 1) + '.' + pad2(now.getDate()) + ' 발행 · 내 기기에서만 분석 · 서버 전송 0%', W / 2, FOOT_Y + 104);
+    ctx.fillStyle = '#FF5A63';
+    ctx.font = '700 22px ' + FONT;
+    ctx.fillText('careeros-kit.github.io/netflix-wrapped', W / 2, FOOT_Y + 138);
+    ctx.textAlign = 'left';
+
+    ctx.restore();
+  }
+
+  function cardFileName() {
+    return 'netflix-wrapped-' + state.year + '.png';
+  }
+
+  function saveCardImage() {
+    var canvas = document.getElementById('storyCanvas');
+    if (!canvas) return;
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요.'); return; }
+        var url = URL.createObjectURL(blob);
+        var aEl = document.createElement('a');
+        aEl.href = url; aEl.download = cardFileName();
+        document.body.appendChild(aEl); aEl.click(); aEl.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        toast('스토리 카드 PNG를 저장했어요! 인스타 스토리에 올려보세요 📲');
+      }, 'image/png');
+    } else {
+      var a2 = document.createElement('a');
+      a2.href = canvas.toDataURL('image/png'); a2.download = cardFileName();
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      toast('스토리 카드 PNG를 저장했어요!');
+    }
+  }
+
+  function shareCardImage() {
+    var canvas = document.getElementById('storyCanvas');
+    if (!canvas) return;
+    if (!navigator.share) {
+      toast('이 브라우저는 공유 기능을 지원하지 않아요. 이미지를 저장해 스토리에 올려보세요.');
+      return;
+    }
+    canvas.toBlob(function (blob) {
+      if (!blob) { toast('이미지 생성에 실패했어요.'); return; }
+      try {
+        var file = new File([blob], cardFileName(), { type: 'image/png' });
+        if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+          toast('이 브라우저에선 파일 공유가 안 돼요. 이미지를 저장해 스토리에 올려보세요.');
+          return;
+        }
+        navigator.share({ files: [file], title: state.year + ' 내 넷플릭스 연말결산', text: state.analysis.headline + ' — 내 넷플릭스 연말결산 보기' })
+          .then(function () { toast('공유 창을 열었어요!'); })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            toast('공유가 취소됐거나 지원되지 않아요. 이미지를 저장해 스토리에 올려보세요.');
+          });
+      } catch (e) {
+        toast('공유 중 문제가 생겼어요. 이미지를 저장해 스토리에 올려보세요.');
+      }
+    }, 'image/png');
+  }
+
+  /* =========================================================
+     File input / drag & drop / sample
+  ========================================================= */
+  function isCsvFile(file) {
+    if (!file) return false;
+    var n = file.name || '';
+    if (/\.csv$/i.test(n)) return true;
+    if (/csv/i.test(file.type || '')) return true;
+    return false;
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    if (!isCsvFile(file)) {
+      setDzMessage('CSV 파일만 올릴 수 있어요. 넷플릭스에서 받은 NetflixViewingHistory.csv를 선택해 주세요.', true);
+      return;
+    }
+    try {
+      setDzMessage('분석 중…', false);
+      var buf = await file.arrayBuffer();
+      var text;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch (e1) {
+        try { text = new TextDecoder('euc-kr').decode(buf); }
+        catch (e2) { text = new TextDecoder('utf-8').decode(buf); }
+      }
+      var t0 = performance.now();
+      var entries = parseViewingCSV(text);
+      var elapsed = performance.now() - t0;
+      if (!entries.length) {
+        setDzMessage('시청 기록을 찾지 못했어요. 넷플릭스에서 받은 NetflixViewingHistory.csv 파일인지 확인해 주세요.', true);
+        return;
+      }
+      setDzMessage('', false);
+      loadEntries(entries, { isSample: false, elapsed: elapsed });
+    } catch (err) {
+      setDzMessage('파일을 읽는 중 문제가 생겼어요: ' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  /* =========================================================
+     Init
+  ========================================================= */
+  function init() {
+    var dz = $('#dropzone');
+    var input = $('#fileInput');
+    if (input) input.addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) handleFile(f);
+      e.target.value = '';
+    });
+    if (dz) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); dz.classList.add('drag'); });
+      });
+      ['dragleave', 'dragend'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); dz.classList.remove('drag'); });
+      });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.remove('drag');
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+    }
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+    var sb = $('#sampleBtn');
+    if (sb) sb.addEventListener('click', function () {
+      var t0 = performance.now();
+      var csv = buildSampleCSV();
+      var entries = parseViewingCSV(csv);
+      var elapsed = performance.now() - t0;
+      loadEntries(entries, { isSample: true, elapsed: elapsed });
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (state.analysis) drawStoryCard(); });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // exposed for debugging / verification
+  window.NW = {
+    parseCSV: parseCSV, parseDate: parseDate, parseViewingCSV: parseViewingCSV,
+    classifyTitle: classifyTitle, analyze: analyze, buildSampleCSV: buildSampleCSV,
+    drawStoryCard: drawStoryCard, state: state,
+    getRec: getRec
+  };
+})();
+</script>
+</body>
+</html>
