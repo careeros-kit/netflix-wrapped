@@ -608,8 +608,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       { w: function (f) { return f.bestMonthCount >= 20; }, t: '한 달 최고 {mc}편, 폭주 신고 각오한 사람' },
       { w: function (f) { return f.maxDayCount >= 8; }, t: '하루 최대 {N}편, 도파민 수위 조절 실패한 사람' },
       { w: function (f) { return f.bestDowCount >= 12; }, t: '{DOW}엔 넷플릭스 정주행 풀가동하는 사람' },
-      { w: function (f) { return f.maxDayCount >= 8; }, t: '하루 {N}편, 폼 미쳤다 진짜' },
-      { w: function (f) { return f.bestMonthCount >= 12; }, t: '{M}월 폼 미쳤다 진짜' }
+      { w: function (f) { return f.maxDayCount >= 8; }, t: '하루 {N}편, 이건 진짜 레전드' },
+      { w: function (f) { return f.bestMonthCount >= 12; }, t: '{M}월 {mc}편, 이건 진짜 레전드' }
     ]},
     { cat: 'explore', items: [
       { w: function (f) { return f.works >= 12; }, t: '넷플릭스 {W}작품 도장 깨기 장인' },
@@ -648,7 +648,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       { w: function () { return true; }, t: '넷플릭스가 {year}년을 기록한 사람' },
       { w: function (f) { return f.seriesPct >= 10; }, t: '다음 화가 궁금해서 못 자는 사람' },
       { w: function () { return true; }, t: '취향대로 다 본 사람' },
-      { w: function (f) { return f.total >= 60; }, t: '{total}편 찍은 폼 미친 시청자' }
+      { w: function (f) { return f.total >= 60; }, t: '{total}편 시청, 이건 진짜 레전드' }
     ]}
   ];
 
@@ -667,7 +667,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       { w: function (f) { return f.sTopCount >= 12; }, t: '『{ST}』 한 편도 놓치기 싫은 완벽주의 시청자' },
       { w: function (f) { return f.sTopCount >= 4; }, t: '『{ST}』 이건 좀 줴줴이야~' },
       { w: function (f) { return f.sTopCount >= 8; }, t: '『{ST}』 이건 줴줴이 그 자체' },
-      { w: function (f) { return f.sTopCount >= 5; }, t: '『{ST}』 폼 미쳤다 진짜' },
+      { w: function (f) { return f.sTopCount >= 5; }, t: '『{ST}』 {SC}편, 이건 진짜 레전드' },
       { w: function (f) { return f.sTopCount >= 5; }, t: '『{ST}』 이건 귀하네요' },
       { w: function (f) { return f.sTopCount >= 5; }, t: '『{ST}』 안 본 사람 눈 삽니다' },
       { w: function (f) { return f.sTopCount >= 3; }, t: '올해 최애 『{ST}』와 {SC}번 데이트한 사람' },
@@ -678,7 +678,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       { w: function (f) { return f.seriesWorks >= 6; }, t: '시리즈 {SW}작품 갈아 넣은 정주행러' },
       { w: function (f) { return f.seriesPct >= 70; }, t: '시리즈 {sp}% 정주행 체질로 완성된 사람' },
       { w: function (f) { return f.seriesPct >= 75; }, t: '시리즈 {sp}% 정주행 공장 풀가동한 사람' },
-      { w: function (f) { return f.seriesEntries >= 50; }, t: '시리즈만 {SE}편, 정주행 폼 미쳤다 진짜' },
+      { w: function (f) { return f.seriesEntries >= 50; }, t: '시리즈만 {SE}편, 이건 진짜 레전드' },
       { w: function (f) { return f.seriesWorks >= 5; }, t: '{SW}작품 정주행, 이건 줴줴이 그 자체' },
       { w: function (f) { return f.sDrop >= 3; }, t: '1화만 찍먹한 시리즈 {DROP}개, 취향 탐험가' },
       { w: function () { return true; }, t: '시리즈 정주행이 취미인 사람' }
@@ -694,12 +694,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       { w: function (f) { return f.mTopCount >= 2; }, t: '『{MT}』 {MC}번 본 진성 재관람러' },
       { w: function (f) { return f.mTopCount >= 3; }, t: '『{MT}』 {MC}회 정주행한 영화 덕후' },
       { w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 이건 좀 줴줴이야~' },
-      { w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 폼 미쳤다 진짜' },
+      { w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 이건 진짜 레전드' },
       { w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 이건 귀하네요' },
       { w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 안 본 사람 눈 삽니다' },
       { w: function (f) { return f.mTopCount >= 1; }, t: '올해 최애 영화 『{MT}』와 눈맞춤 완료' },
       { w: function (f) { return f.movieEntries >= 1; }, t: '2시간 순삭 영화로 하루 녹인 사람' },
-      { w: function (f) { return f.movieEntries >= 3; }, t: '영화 감상 폼 미쳤다 진짜' },
+      { w: function (f) { return f.movieEntries >= 3; }, t: '영화 {ME}편 감상, 이건 진짜 레전드' },
       { w: function (f) { return f.movieEntries >= 1; }, t: '팝콘 준비 완료, 영화 {ME}편 감상한 사람' },
       { w: function (f) { return f.movieEntries >= 1; }, t: '영화 {ME}편으로 올해를 채운 사람' }
     ]},
@@ -756,11 +756,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     { k: 'movie', w: function (f) { return f.mTopCount >= 2; }, t: '『{MT}』 {MC}회독 달성' },
     // ---- meme tone tags ----
     { w: function (f) { return f.maxDayCount >= 8; }, t: '이건 줴줴이 그 자체' },
-    { w: function (f) { return f.bestDowCount >= 8; }, t: '{DOW} 폼 미쳤다 진짜' },
+    { w: function (f) { return f.bestDowCount >= 8; }, t: '{DOW}은 넷플릭스 데이' },
     { w: function (f) { return f.total >= 60; }, t: '{total}편, 이건 귀하네요' },
-    { k: 'series', w: function (f) { return f.sTopCount >= 8; }, t: '『{ST}』 폼 미쳤다 진짜' },
+    { k: 'series', w: function (f) { return f.sTopCount >= 8; }, t: '『{ST}』 {SC}편, 이건 진짜 레전드' },
     { k: 'movie', w: function (f) { return f.mTopCount >= 1; }, t: '『{MT}』 안 본 사람 눈 삽니다' },
-    { w: function (f) { return f.maxDayCount >= 10; }, t: '그날 하루 폼 미쳤다 진짜' }
+    { w: function (f) { return f.maxDayCount >= 10; }, t: '그날 하루, 이건 진짜 레전드' }
   ];
 
   /* =========================================================
@@ -804,13 +804,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     { k: 'movie', t: '『{T}』 엔딩 크레딧이 오래 남는 올해 최애 영화' },
     { k: 'any', t: '『{T}』 이건 좀 줴줴이야~' },
     { k: 'any', t: '『{T}』 이건 줴줴이 그 자체' },
-    { k: 'any', t: '『{T}』 폼 미쳤다 진짜' },
+    { k: 'any', t: '『{T}』 이건 진짜 레전드' },
     { k: 'any', t: '『{T}』 이건 귀하네요' },
     { k: 'any', t: '『{T}』 안 본 사람 눈 삽니다' },
     { k: 'any', t: '『{T}』 이건 못 참지, 지금 바로 트세요' },
     { k: 'any', t: '『{T}』 안 본 사람은 억울해도 됩니다' },
-    { k: 'series', t: '『{T}』 정주행 폼 미쳤다 진짜' },
-    { k: 'series', t: '『{T}』 1화에서 못 끊는 사람이 진짜 폼 미친 사람' },
+    { k: 'series', t: '『{T}』 정주행, 이건 진짜 레전드' },
+    { k: 'series', t: '『{T}』 1화부터 못 끊는 사람이 진짜 레전드' },
     { k: 'movie', t: '『{T}』 이건 귀하네요, 재관람 각이다' },
     { k: 'movie', t: '『{T}』 이거 완전 줴줴이잖아, 한 번 더 보자' }
   ];
