@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://careeros-kit.github.io/netflix-wrapped/sitemap.xml
