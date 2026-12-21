@@ -196,6 +196,9 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
 .card-tab{flex:1;min-width:190px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:800;font-size:15px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:#D6D6E0;cursor:pointer;transition:.15s}
 .card-tab:hover{border-color:rgba(255,255,255,.3);color:#fff}
 .card-tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 26px rgba(229,9,20,.3)}
+.canvas-col{display:flex;flex-direction:column;gap:10px;width:280px;max-width:100%;flex:0 0 auto}
+.story-top-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;width:100%}
+.story-top-tabs .card-tab{min-width:0;font-size:12.5px;padding:10px 4px;border-radius:12px;gap:4px;white-space:nowrap;letter-spacing:-.02em}
 .tab-desc{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .reco-inner{margin-top:14px;padding:18px 18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.02)}
 .reco-inner .input-label{margin-top:14px}
@@ -210,6 +213,8 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
   .fun-card .stat-value{font-size:30px}
   .persona-actions{align-items:center}
   .rec-row .btn{flex:1}
+  .canvas-col{width:100%}
+  .story-top-tabs{width:min(280px,100%);margin:0 auto}
   .canvas-frame{width:min(280px,78vw);margin:0 auto}
   .story-wrap{justify-content:center}
   .stat-value{font-size:32px}
@@ -1345,7 +1350,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     var meta = $('#titleRerollMeta');
     if (meta) meta.textContent = '칭호 후보 ' + p.candidates.length + '개' + (p.titleRerolls ? ' · ' + p.titleRerolls + '번 뽑음' : ' · 🎲 눌러서 바꾸기');
     // tab buttons + description
-    var tabs = document.querySelectorAll('#cardTabs .card-tab');
+    var tabs = document.querySelectorAll('#cardTabs .card-tab, #topCardTabs .card-tab');
     Array.prototype.forEach.call(tabs, function (b) {
       var on = b.getAttribute('data-tab') === p.kind;
       b.classList.toggle('active', on);
@@ -1561,7 +1566,13 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     '<section class="card story-sec" id="cardMaker">' +
       '<div class="card-head"><h3>9:16 인스타 스토리 카드</h3><span class="badge-dim">1080 × 1920 PNG</span></div>' +
       '<div class="story-wrap">' +
-        '<div class="canvas-frame"><canvas id="storyCanvas" width="1080" height="1920"></canvas></div>' +
+        '<div class="canvas-col">' +
+          '<div class="card-tabs story-top-tabs" id="topCardTabs" role="tablist" aria-label="스토리 카드 종류 (카드 상단)">' +
+            '<button type="button" class="card-tab' + (persona.kind === 'series' ? ' active' : '') + '" data-tab="series" role="tab" aria-selected="' + (persona.kind === 'series' ? 'true' : 'false') + '" aria-controls="storyCanvas" id="topTabSeries">📺 시리즈 결산 카드</button>' +
+            '<button type="button" class="card-tab' + (persona.kind === 'movie' ? ' active' : '') + '" data-tab="movie" role="tab" aria-selected="' + (persona.kind === 'movie' ? 'true' : 'false') + '" aria-controls="storyCanvas" id="topTabMovie">🎬 영화 결산 카드</button>' +
+          '</div>' +
+          '<div class="canvas-frame"><canvas id="storyCanvas" width="1080" height="1920"></canvas></div>' +
+        '</div>' +
         '<div class="story-actions">' +
           '<button id="saveCardBtn" type="button" class="btn primary">⬇️ 스토리 이미지 저장하기</button>' +
           '<button id="shareCardBtn" type="button" class="btn outline">📲 공유하기</button>' +
@@ -1678,7 +1689,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
       showView('landing');
       window.scrollTo(0, 0);
     });
-    var tabs = root.querySelectorAll('#cardTabs .card-tab');
+    var tabs = root.querySelectorAll('#cardTabs .card-tab, #topCardTabs .card-tab');
     Array.prototype.forEach.call(tabs, function (btn) {
       btn.addEventListener('click', function () { setCardTab(btn.getAttribute('data-tab')); });
     });
