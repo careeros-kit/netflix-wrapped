@@ -154,6 +154,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .rec-row textarea{display:block;width:100%;flex:1 1 100%;min-height:92px;line-height:1.5;resize:vertical;white-space:pre-wrap;overflow-y:auto;word-break:keep-all;overflow-wrap:anywhere}
 .stamp-preview{margin-top:18px;display:flex;align-items:center;gap:18px;border:2px dashed rgba(255,255,255,.16);border-radius:18px;padding:20px 22px;background:rgba(255,255,255,.02)}
 .stamp-quote{flex:1;font-size:clamp(17px,2.6vw,22px);font-weight:800;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.stamp-rec-work{margin-bottom:9px;font-size:clamp(14.5px,2.1vw,15.5px);font-weight:800;line-height:1.35;color:#FF7A82;letter-spacing:-.01em;overflow-wrap:anywhere}
+.stamp-rec-work .stamp-work-name{color:#fff;font-size:1.3em;font-weight:900}
 .stamp{position:relative;flex:0 0 104px;width:104px;height:104px;border-radius:50%;border:5px solid var(--red);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--red);font-weight:900;font-size:17px;line-height:1.15;transform:rotate(-12deg);letter-spacing:-.02em;user-select:none}
 .stamp::after{content:'';position:absolute;inset:3px;border:2px solid var(--red);border-radius:50%}
 .story-sec{margin-top:12px}
@@ -1360,8 +1362,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     if (td) td.textContent = p.kind === 'movie'
       ? '영화 중심 칭호 · 영화 TOP 7(재관람·시청일) · 영화 감상 요약 · 영화 추천평 & 도장이 담겨요.'
       : '시리즈 중심 칭호 · 시리즈 TOP 7 · 도파민 폭발 데이 · 월별 리듬 · 시리즈 추천평 & 도장이 담겨요.';
-    var q = $('#stampQuote');
-    if (q) q.textContent = getRec().text;
+    updateRecoQuoteOnly();
     updateRecMeta();
   }
 
@@ -1385,7 +1386,10 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
       '<div class="rec-row"><textarea id="recInput" rows="2" autocomplete="off" spellcheck="false" placeholder="카드에 넣을 한 줄 추천평을 써보세요">' + esc(rec.text) + '</textarea><button id="recRerollBtn" type="button" class="btn tiny primary" title="다른 추천 멘트로 바꾸기">🎲 멘트 다시 뽑기</button><button id="recResetBtn" type="button" class="btn tiny ghost">기본 문구로</button></div>' +
       '<div class="reroll-meta" id="recRerollMeta" style="margin-top:7px"></div>' +
       '<div class="stamp-preview">' +
-        '<div class="stamp-quote">“<span id="stampQuote">' + esc(rec.text) + '</span>”</div>' +
+        '<div class="stamp-quote">' +
+          '<div class="stamp-rec-work" id="stampRecWork"' + (rec.work ? '' : ' style="display:none"') + '><span class="stamp-work-kicker">『이건 꼭 보시오』 추천작 · </span><span class="stamp-work-name" id="stampWorkName">' + esc(rec.work ? '『' + rec.work + '』' : '') + '</span></div>' +
+          '“<span id="stampQuote">' + esc(rec.text) + '</span>”' +
+        '</div>' +
         '<div class="stamp" aria-label="이건 꼭 보시오"><span>이건<br>꼭 보시오</span></div>' +
       '</div>';
   }
@@ -1607,8 +1611,15 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
   }
 
   function updateRecoQuoteOnly() {
+    var r = getRec();
     var el = $('#stampQuote');
-    if (el) el.textContent = getRec().text;
+    if (el) el.textContent = r.text;
+    var ww = $('#stampRecWork');
+    if (ww) {
+      var wn = $('#stampWorkName');
+      if (wn) wn.textContent = r.work ? '『' + r.work + '』' : '';
+      ww.style.display = r.work ? '' : 'none';
+    }
   }
 
   /* 추천평 textarea: 내용에 맞춰 높이 자동 확장 (긴 한국어 문장도 잘리지 않게) */
@@ -2014,7 +2025,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     return top + boxH;
   }
 
-  function drawRecoBox(ctx, top, h, label, text) {
+  function drawRecoBox(ctx, top, h, kindKr, text, work) {
     var M = 72, W = CARD_W;
     rr(ctx, M, top, W - 2 * M, h, 26);
     ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fill();
@@ -2027,10 +2038,28 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     var stampCx = W - M - r - 28, stampCy = top + h / 2;
     var qLeft = M + 30, qMax = (stampCx - r - 24) - qLeft;
 
+    // 머리줄: 『이건 꼭 보시오』 추천작 · 『작품명』 (작품명은 흰색으로 강조, 길면 축소/말줄임)
     ctx.textAlign = 'left';
+    work = String(work || '').trim();
+    var kicker = work ? '『이건 꼭 보시오』 추천작 · ' : ('『이건 꼭 보시오』 ' + kindKr + ' 한 줄 추천평');
     ctx.fillStyle = '#FF5A63';
     ctx.font = '800 23px ' + FONT;
-    ctx.fillText(label, qLeft, top + 40);
+    ctx.fillText(kicker, qLeft, top + 40);
+    if (work) {
+      var kW = ctx.measureText(kicker).width;
+      var wStr = '『' + work + '』';
+      var availW = Math.max(80, qMax - kW);
+      var wSize = 28;
+      ctx.font = '900 ' + wSize + 'px ' + FONT;
+      while (wSize > 17 && ctx.measureText(wStr).width > availW) {
+        wSize -= 1;
+        ctx.font = '900 ' + wSize + 'px ' + FONT;
+      }
+      var wDraw = ellipsize(ctx, wStr, availW);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 ' + wSize + 'px ' + FONT;
+      ctx.fillText(wDraw, qLeft + kW, top + 40);
+    }
 
     var quote = '“' + text + '”';
     var qSize = Math.min(40, Math.round(r * 0.5) + 8), qLH, qLines;
@@ -2214,7 +2243,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     var stampH = bottomLimit - stampTop;
     if (stampH < 150) stampH = 150;
     state.cardLayout = { kind: 'series', patEnd: patEnd, statsTop: statsTop, statsEnd: statsEnd, perfY: perfY, rowsTop: rowsTop, rowH: rowH, rowsEnd: rowsEnd, dropTop: dropTop, dropH: dropH, dTop: dTop, dEnd: dTop + dH, mTop: mTop, mEnd: mTop + monthBlock, stampTop: stampTop, stampH: stampH, bottom: stampTop + stampH, limit: bottomLimit };
-    drawRecoBox(ctx, stampTop, stampH, '『이건 꼭 보시오』 시리즈 한 줄 추천평', rec.text);
+    drawRecoBox(ctx, stampTop, stampH, '시리즈', rec.text, rec.work);
   }
 
   function drawMovieBody(ctx, a, year, persona, rec) {
@@ -2306,7 +2335,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     var stampH = bottomLimit - stampTop;
     if (stampH < 150) stampH = 150;
     state.cardLayout = { kind: 'movie', patEnd: patEnd, statsTop: statsTop, statsEnd: statsEnd, perfY: perfY, rowsTop: rowsTop, rowH: rowH, rowsEnd: rowsEnd, sumTop: sumTop, sumH: sumH, stampTop: stampTop, stampH: stampH, bottom: stampTop + stampH, limit: bottomLimit };
-    drawRecoBox(ctx, stampTop, stampH, '『이건 꼭 보시오』 영화 한 줄 추천평', rec.text);
+    drawRecoBox(ctx, stampTop, stampH, '영화', rec.text, rec.work);
   }
 
   function cardFileName() {
