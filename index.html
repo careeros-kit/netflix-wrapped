@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) — GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6CDLWLF4BX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6CDLWLF4BX');
+</script>
 <title>2026 내 넷플릭스 연말결산 | Netflix Wrapped 한국어 시청기록 분석</title>
 <meta name="description" content="넷플릭스 연말결산(Netflix Wrapped)을 한국어 시청기록 CSV 한 장으로 만들어 보세요. 넷플릭스 시청기록 분석으로 2026년 시리즈·영화 TOP 7, 나의 시청 칭호, 도파민 폭발 데이를 뽑아 9:16 인스타 스토리 카드로 저장할 수 있습니다. 서버 전송 0%, 브라우저에서만 분석합니다.">
 <meta name="keywords" content="넷플릭스 연말결산, Netflix Wrapped, 넷플릭스 시청기록 분석, 넷플릭스 랩드, 넷플릭스 결산, 2026 넷플릭스 연말결산">
@@ -332,6 +340,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
       <div class="feat"><b>👀 1화 찍먹·하차 작품</b><span>딱 1화만 보고 멈춘 시리즈와 그 작품 이름까지 한눈에.</span></div>
       <div class="feat"><b>📲 9:16 스토리 카드 2종</b><span>📺 시리즈 결산 / 🎬 영화 결산 카드를 골라 1080×1920 PNG로 저장·공유.</span></div>
     </div>
+    <p class="muted small" style="text-align:center;margin:22px 0 8px">방문자 수 집계를 위해 익명 방문 통계(Google Analytics)만 사용하며, 시청 기록·작품명은 전송하지 않아요.</p>
   </section>
 
   <!-- ================= RESULTS ================= -->
@@ -368,6 +377,16 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  /* =========================================================
+     GA4 analytics — event occurrence only.
+     Never send CSV contents, titles, dates or any viewing records.
+  ========================================================= */
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) { /* analytics must never break the app */ }
   }
 
   var DOW_KR = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -1225,6 +1244,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
     analyzeCurrent();
     showView('results');
     window.scrollTo(0, 0);
+    trackEvent('wrapped_generated', { source: opts.isSample ? 'sample' : 'csv', year: state.year });
   }
 
   function analyzeCurrent() {
@@ -1658,6 +1678,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
 
     '<footer class="result-foot">' +
       '<p>🔒 모든 분석은 이 브라우저 안에서만 실행됐어요. 올린 CSV는 어디에도 전송·저장되지 않았습니다.</p>' +
+      '<p class="muted small">방문자 수 집계를 위해 익명 방문 통계(Google Analytics)만 사용하며, 시청 기록·작품명은 전송하지 않아요.</p>' +
       '<p class="muted small">2026 내 넷플릭스 연말결산 · 비공식 팬메이드 도구 (Netflix와 제휴하지 않음)</p>' +
     '</footer>';
 
@@ -2402,6 +2423,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
   function saveCardImage() {
     var canvas = document.getElementById('storyCanvas');
     if (!canvas) return;
+    trackEvent('card_download', { card_type: state.cardTab === 'movie' ? 'movie' : 'series' });
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) {
         if (!blob) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요.'); return; }
@@ -2423,6 +2445,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
   function shareCardImage() {
     var canvas = document.getElementById('storyCanvas');
     if (!canvas) return;
+    trackEvent('share_click', { card_type: state.cardTab === 'movie' ? 'movie' : 'series' });
     if (!navigator.share) {
       toast('이 브라우저는 공유 기능을 지원하지 않아요. 이미지를 저장해 스토리에 올려보세요.');
       return;
@@ -2482,6 +2505,7 @@ button.mini-chip{font-family:inherit;cursor:pointer;line-height:1.4}
         return;
       }
       setDzMessage('', false);
+      trackEvent('csv_parsed');
       loadEntries(entries, { isSample: false, elapsed: elapsed });
     } catch (err) {
       setDzMessage('파일을 읽는 중 문제가 생겼어요: ' + (err && err.message ? err.message : err), true);
